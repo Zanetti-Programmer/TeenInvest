@@ -223,3 +223,34 @@ CREATE TABLE IF NOT EXISTS tb_simulacao (
   KEY idx_simulacao_usuario (id_usuario),
   CONSTRAINT fk_simulacao_usuario FOREIGN KEY (id_usuario) REFERENCES tb_usuario (id_usuario) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Cursos: dados estruturados (antes ficavam todos dentro da descrição)
+ALTER TABLE tb_cursos
+  ADD COLUMN instituicao_cursos VARCHAR(60) NOT NULL DEFAULT '' AFTER nome_cursos,
+  ADD COLUMN publico_cursos VARCHAR(100) NOT NULL DEFAULT '' AFTER descricao_cursos,
+  ADD COLUMN carga_horas SMALLINT UNSIGNED NULL AFTER publico_cursos,
+  ADD COLUMN certificado_cursos ENUM('sim','nao','ni') NOT NULL DEFAULT 'ni' AFTER carga_horas,
+  ADD COLUMN preco_valor DECIMAL(8,2) NOT NULL DEFAULT 0 AFTER certificado_cursos,
+  ADD COLUMN data_cursos DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+UPDATE tb_cursos SET instituicao_cursos='EV.G', nome_cursos='Gestão de Finanças Pessoais', descricao_cursos='', publico_cursos='Jovens e adultos', carga_horas=20, certificado_cursos='sim', preco_valor=0.00, link_cursos='https://www.escolavirtual.gov.br/curso/170' WHERE id_curos=3;
+UPDATE tb_cursos SET instituicao_cursos='OpenEdu', nome_cursos='OpenEdu', descricao_cursos='Conteúdos práticos e objetivos, até mesmo pra quem já investe', publico_cursos='', carga_horas=NULL, certificado_cursos='ni', preco_valor=0.00, link_cursos='https://goopen.com.br/edu' WHERE id_curos=4;
+UPDATE tb_cursos SET instituicao_cursos='EaD SEST SENAT', nome_cursos='Educação Financeira', descricao_cursos='', publico_cursos='Iniciantes', carga_horas=20, certificado_cursos='ni', preco_valor=0.00, link_cursos='https://ead.sestsenat.org.br/cursos/educacao-financeira/' WHERE id_curos=5;
+UPDATE tb_cursos SET instituicao_cursos='XPEED', nome_cursos='Educação Financeira para Jovens', descricao_cursos='', publico_cursos='Iniciantes', carga_horas=2, certificado_cursos='sim', preco_valor=68.00, link_cursos='https://xpeedschool.com.br/curso/educacao-financeira-para-jovens/' WHERE id_curos=6;
+UPDATE tb_cursos SET instituicao_cursos='Udemy', nome_cursos='Curso Completo de Educação Financeira', descricao_cursos='', publico_cursos='Iniciantes e iniciados no mundo das finanças pessoais e dos investimentos', carga_horas=8, certificado_cursos='sim', preco_valor=329.90, link_cursos='https://www.udemy.com/course/curso-completo-de-educacao-financeira/' WHERE id_curos=7;
+UPDATE tb_cursos SET instituicao_cursos='Lúmina/UFRGS', nome_cursos='Educação Financeira no Século XXI para a Liberdade Financeira', descricao_cursos='', publico_cursos='Iniciantes', carga_horas=25, certificado_cursos='sim', preco_valor=0.00, link_cursos='https://lumina.ufrgs.br/course/view.php?id=152' WHERE id_curos=8;
+UPDATE tb_cursos SET instituicao_cursos='Serasa', nome_cursos='Trilha Financeira', descricao_cursos='', publico_cursos='Iniciantes', carga_horas=NULL, certificado_cursos='sim', preco_valor=0.00, link_cursos='https://www.serasa.com.br/ensina/dicas/curso-trilha-financeira/' WHERE id_curos=9;
+UPDATE tb_cursos SET instituicao_cursos='Fundação Bradesco', nome_cursos='Educação Financeira', descricao_cursos='', publico_cursos='Iniciantes', carga_horas=4, certificado_cursos='ni', preco_valor=0.00, link_cursos='https://www.ev.org.br/cursos/educacao-financeira' WHERE id_curos=10;
+UPDATE tb_cursos SET instituicao_cursos='FGV', nome_cursos='Como Gastar Conscientemente', descricao_cursos='', publico_cursos='Iniciantes', carga_horas=8, certificado_cursos='nao', preco_valor=0.00, link_cursos='https://educacao-executiva.fgv.br/cursos/online/curta-media-duracao-online/como-gastar-conscientemente' WHERE id_curos=11;
+ALTER TABLE tb_cursos DROP COLUMN preco_cursos;
+
+-- Cursos marcados por cada usuário (quero fazer / concluído)
+CREATE TABLE IF NOT EXISTS tb_curso_usuario (
+  id_usuario INT NOT NULL,
+  id_curso INT NOT NULL,
+  status ENUM('quero','concluido') NOT NULL,
+  data_status DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_usuario, id_curso),
+  KEY idx_curso_usuario_curso (id_curso),
+  CONSTRAINT fk_curso_usuario_usuario FOREIGN KEY (id_usuario) REFERENCES tb_usuario (id_usuario) ON DELETE CASCADE,
+  CONSTRAINT fk_curso_usuario_curso FOREIGN KEY (id_curso) REFERENCES tb_cursos (id_curos) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
