@@ -1,41 +1,46 @@
-﻿<!DOCTYPE html>
-<html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <title>Entre na sua Conta</title>
-        <link rel="icon" href="../Img/icones/favicon_io/favicon.ico">
-        <link href="../css/formata.css" rel="stylesheet">
-    </head>
-    <body>
-        <div class="card">
-            <div>
-                <img class="logo" src="../Img/Logo/imgTCC_logo6Prt2.png">
-            </div>
-            <div class="text-center">
-                <h3>Entre na sua conta</h3>
-                <span class="abt">Ainda nao tem uma conta? <a href="CriarConta.php">Crie</a></span>
-                <div>
+<?php
+require __DIR__ . '/View/base.php';
+if ($logado) {
+    header('Location: menu.php');
+    exit;
+}
+$ultimoEmail = $_SESSION['ultimo_email'] ?? '';
+$titulo = 'Entrar';
+?>
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
 
-                <form name="Login" action="validacoes/logaConta.php" method="POST">
-                            
-                            <input type="text" class="form-control" placeholder="Email" name="email" required="required">
-                        </div>
-                        <div>
-                            <input type="password" class="form-control" placeholder="Senha" name="senha" required="required">
-                        </div>
-                    </div>
+<head>
+    <?php include __DIR__ . '/View/head.php'; ?>
+</head>
 
-                    <div class="mt-4 proceed">
-                        <button class="btn btn-cor text-center" name="entrar" value="entrar">
-                            <div class="text-right">
-                                <span>
-                                    Entrar
-                                </span>
-                            </div>
-                        </button>
+<body>
+    <main class="auth-page">
+        <div class="card auth-card shadow-lg">
+            <div class="card-body">
+                <a href="../index.php" class="d-block text-center mb-3">
+                    <img src="../Img/Logo/imgTCC_logo6Prt2.png" alt="Teen Invest" class="img-fluid" style="max-height: 72px">
+                </a>
+                <h1 class="fs-xl fw-semibold text-center mb-0">Entre na sua conta</h1>
+                <p class="text-center fg-2 small mb-5">Ainda não tem uma conta? <a href="CriarConta.php">Crie agora</a></p>
+
+                <?php include __DIR__ . '/View/aviso.php'; ?>
+
+                <form name="Login" action="validacoes/logaConta.php" method="POST" class="vstack gap-5">
+                    <div>
+                        <label class="form-label" for="email">E-mail</label>
+                        <input type="email" class="form-control" id="email" name="email" value="<?= e($ultimoEmail) ?>" autocomplete="email" required autofocus>
                     </div>
+                    <div>
+                        <label class="form-label" for="senha">Senha</label>
+                        <input type="password" class="form-control" id="senha" name="senha" autocomplete="current-password" required>
+                    </div>
+                    <button class="btn btn-lg btn-solid theme-primary w-100" type="submit" name="entrar" value="entrar">Entrar</button>
                 </form>
             </div>
         </div>
-    </body>
+    </main>
+    <script type="module" src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+
 </html>

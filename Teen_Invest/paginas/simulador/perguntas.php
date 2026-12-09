@@ -1,86 +1,112 @@
-﻿<!DOCTYPE html>
-<html lang="pt-br">
+<?php
+require __DIR__ . '/../View/base.php';
+require __DIR__ . '/../../bd/simulador.php';
 
-<title>Perfil de Investimento | Teen Invest</title>
-<link rel="icon" href="../../Img/icones/favicon_io/favicon.ico">
+// Preenche com o que foi digitado (após erro) ou com a última simulação
+$form = $_SESSION['simulador_form'] ?? null;
+unset($_SESSION['simulador_form']);
+$ultima = $_SESSION['simulacao'] ?? null;
+if (!$form && isset($ultima['respostas'])) {
+    $form = $ultima['respostas'] + [
+        'valor_inicial' => number_format($ultima['valor_inicial'], 2, ',', '.'),
+        'aporte_mensal' => number_format($ultima['aporte_mensal'], 2, ',', '.'),
+        'anos' => $ultima['anos'],
+    ];
+}
+$form = ($form ?? []) + ['valor_inicial' => '', 'aporte_mensal' => '', 'anos' => 5];
+$anos = max(SIM_ANOS_MIN, min(SIM_ANOS_MAX, (int) $form['anos']));
 
-<!-- Bootstrap core CSS -->
-<link href="../../css/bootstrap.min.css" rel="stylesheet">
-<link href="../../css/style.css" rel="stylesheet">
-<link href="../../css/testeMenu.css" rel="stylesheet">
-<link href="../../css/cursos.css" rel="stylesheet">
+$titulo = 'Simulador';
+?>
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
 
-<!-- Vendor CSS Files -->
-<link href="../../vendor/aos/aos.css" rel="stylesheet">
-<link href="../../vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-<link href="../../vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-<link href="../../vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-<link href="../../vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-<link href="../../vendor/remixicon/remixicon.css" rel="stylesheet">
-<link href="../../vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
-
-<script>
-  /*Função validar*/
-  function validar(){
-    if(document.simulador.nivelInvestimento[0].checked == false && document.simulador.nivelInvestimento[1].checked == false && document.simulador.nivelInvestimento[2].checked == false && document.simulador.nivelInvestimento[3].checked == false){
-      alert('Por favor, selecione o quanto você deseja investir.');
-      return false;
-    }if(document.simulador.tempo[0].checked == false && document.simulador.tempo[1].checked == false && document.simulador.tempo[2].checked == false && document.simulador.tempo[3].checked == false){
-      alert('Por favor, selecione quando você quer resgatar seu investimento.');
-      return false;
-    }if(document.simulador.nivelRisco[0].checked == false && document.simulador.nivelRisco[1].checked == false && document.simulador.nivelRisco[2].checked == false && document.simulador.nivelRisco[3].checked == false){
-      alert('Por favor, selecione qual mais te atende em relação as suas expectativas com o investimento.');
-      return false;
-    }
-    return true;
-  }
-</script>
+<head>
+    <?php include __DIR__ . '/../View/head.php'; ?>
+</head>
 
 <body>
+    <?php include __DIR__ . '/../View/app_header.php'; ?>
 
-<?php
-ini_set('display_errors', true);
-error_reporting(E_ALL);
-?>
+    <main class="container py-12">
+        <div class="row justify-content-center">
+            <div class="lg:col-8">
+                <h1 class="fs-3xl fw-semibold mb-1">Simulador de investimentos</h1>
+                <p class="fg-2 mb-7">Conte quanto você quer investir e responda algumas perguntas para descobrir seu perfil.</p>
 
-  <header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
-      <a class="navbar-brand" href="../menu.php">
-          <img src="../../Img/Logo/teste2.png" width="43px" height="23%" alt="Logo do Site">&nbsp &nbsp
-          <strong>Teen Invest</strong>
-      </a>
-  </header>
-  <div class="col-12 col-md-6  mx-auto">
-      <form id="simulador" name="simulador" action="../validacoes/resultquiz.php" method="POST" onSubmit="return validar();">
+                <?php include __DIR__ . '/../View/aviso.php'; ?>
 
-        <br>
+                <form id="simulador" name="simulador" action="../validacoes/resultquiz.php" method="POST" class="vstack gap-7">
+                    <section class="card shadow-sm" aria-labelledby="secDinheiro">
+                        <div class="card-header fw-semibold flex-row align-items-center gap-3" id="secDinheiro">
+                            <i class="bi bi-cash-coin fg-primary" aria-hidden="true"></i> Seu dinheiro
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-5">
+                                <div class="md:col-6">
+                                    <label class="form-label" for="valor_inicial">Quanto você tem para começar?</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">R$</span>
+                                        <input type="text" inputmode="decimal" class="form-control" id="valor_inicial" name="valor_inicial" placeholder="0,00" value="<?= e($form['valor_inicial']) ?>" autocomplete="off" pattern="[0-9.,]*">
+                                    </div>
+                                    <div class="form-text">Pode ser zero.</div>
+                                </div>
+                                <div class="md:col-6">
+                                    <label class="form-label" for="aporte_mensal">Quanto consegue guardar por mês?</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">R$</span>
+                                        <input type="text" inputmode="decimal" class="form-control" id="aporte_mensal" name="aporte_mensal" placeholder="0,00" value="<?= e($form['aporte_mensal']) ?>" autocomplete="off" pattern="[0-9.,]*">
+                                    </div>
+                                    <div class="form-text">Mesada, salário de estágio, um trabalho extra…</div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label d-flex justify-content-between" for="anos">
+                                        <span>Por quanto tempo vai deixar investido?</span>
+                                        <output for="anos" id="anosValor" class="fw-semibold fg-primary text-nowrap"><?= $anos ?> ano<?= $anos > 1 ? 's' : '' ?></output>
+                                    </label>
+                                    <input type="range" class="form-range" id="anos" name="anos" min="<?= SIM_ANOS_MIN ?>" max="<?= SIM_ANOS_MAX ?>" step="1" value="<?= $anos ?>">
+                                    <div class="d-flex justify-content-between small fg-3"><span>1 ano</span><span>40 anos</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
 
-        <label for="nivelInvestimento">Quanto você quer investir?</label><br><br>
-        <input type="radio" name="nivelInvestimento" value="D">De R$1.000 até R$9.999<br>
-        <input type="radio" name="nivelInvestimento" value="C">De R$10.000 até R$50.000<br>
-        <input type="radio" name="nivelInvestimento" value="B">De R$50.001 até R$100.000<br>
-        <input type="radio" name="nivelInvestimento" value="A">De R$100.001 até R$1.000.000<br>
+                    <?php $n = 1;
+                    foreach (simPerguntas() as $campo => [$pergunta, $opcoes]): ?>
+                        <fieldset class="card shadow-sm" aria-labelledby="p_<?= $campo ?>">
+                            <div class="card-header fw-semibold flex-row align-items-center gap-3" id="p_<?= $campo ?>">
+                                <span class="badge theme-primary"><?= $n++ ?></span><?= e($pergunta) ?>
+                            </div>
+                            <div class="card-body">
+                                <?php foreach ($opcoes as $valor => [$rotulo]):
+                                    $id = $campo . '_' . $valor; ?>
+                                    <div class="form-field">
+                                        <input type="radio" class="radio" id="<?= e($id) ?>" name="<?= $campo ?>" value="<?= e($valor) ?>" required <?= (string) ($form[$campo] ?? '') === (string) $valor ? 'checked' : '' ?>>
+                                        <label for="<?= e($id) ?>"><?= e($rotulo) ?></label>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </fieldset>
+                    <?php endforeach; ?>
 
-        <br>
-
-        <label for="tempo">Quando você quer resgatar seu investimento?</label><br><br>
-        <input type="radio" name="tempo" value="1 Ano ou menos">1 Ano ou menos<br>
-        <input type="radio" name="tempo" value="2-3 Anos">2-3 Anos<br>
-        <input type="radio" name="tempo" value="4-5 Anos">4-5 Anos<br>
-        <input type="radio" name="tempo" value="6 Anos">6 Anos<br>
-
-        <br>
-
-        <label for="nivelRisco">Quais das opções abaixo, qual mais te atende em relação as suas expectativas com o investimento?</label><br><br>
-        <input type="radio" name="nivelRisco" value="100% de chance de ganhar 10%">100% de chance de ganhar 10%<br>
-        <input type="radio" name="nivelRisco" value="Possibilidade de ganhar entre 5% - 20%">Possibilidade de ganhar entre 5% - 20%<br>
-        <input type="radio" name="nivelRisco" value="Possibilidade de ganhar entre 0% - 25%">Possibilidade de ganhar entre 0% - 25%<br>
-        <input type="radio" name="nivelRisco" value="Possibilidade de perder 10% ou ganhar até 40%">Possibilidade de perder 10% ou ganhar até 40%<br>
-
-        <div id="cf-submit">
-          <input class="btn btn-outline-primary" type="submit" id="contact-submit" class="btn btn-transparent" value="Enviar">
+                    <div class="d-flex justify-content-between">
+                        <a href="simulador.php" class="btn btn-outline theme-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+                        <button class="btn btn-solid theme-primary" type="submit">Ver resultado <i class="bi bi-arrow-right"></i></button>
+                    </div>
+                </form>
+            </div>
         </div>
-      </form>
-  </div>
+    </main>
+
+    <?php include __DIR__ . '/../View/template.php'; ?>
+    <script>
+        // Mostra o prazo escolhido ao lado do controle deslizante
+        const anos = document.getElementById('anos');
+        const anosValor = document.getElementById('anosValor');
+        anos.addEventListener('input', () => {
+            anosValor.textContent = anos.value + (anos.value === '1' ? ' ano' : ' anos');
+        });
+    </script>
 </body>
 
 </html>

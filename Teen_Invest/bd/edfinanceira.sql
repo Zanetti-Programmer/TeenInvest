@@ -139,3 +139,87 @@ ALTER TABLE `tb_usuario`
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- --------------------------------------------------------
+-- Tabelas do simulador (recuperadas de bd/backup.txt)
+-- --------------------------------------------------------
+
+create table tb_perfilInvestimento(
+id_perfilInvestimento int not null auto_increment primary key,
+tempo bool not null,
+valor bool not null,
+codDoUsuario int,
+foreign key(codDoUsuario) references tb_usuario(id_usuario)
+);
+
+create table tb_nivelInvestimento(
+id_nivel int not null auto_increment primary key,
+descricao_nivel char(1),
+valormax_nivel char(15) not null,
+valormin_nivel char(15) not null
+);
+
+create table tb_nivelRisco(
+id_risco int not null auto_increment primary key,
+descricao_risco varchar(255) not null
+);
+
+create table tb_recomendacoes(
+descricao_recomendacoes varchar(255) not null,
+codDoInvestimento int,
+codDoRisco int,
+foreign key(codDoInvestimento) references tb_nivelInvestimento(id_nivel),
+foreign key(codDoRisco) references tb_nivelRisco(id_risco)
+);
+
+insert into tb_nivelInvestimento(descricao_nivel, valormax_nivel, valormin_nivel)values('D', '9999', '1000'),('C', '50000', '10000'),('B', '100000', '50001'),('A', '1000000', '100001');
+
+insert into tb_nivelRisco(descricao_risco)values('100% de chance de ganhar 10%'),('Possibilidade de ganhar entre 5% - 20%'),('Possibilidade de ganhar entre 0% - 25%'),('Possibilidade de perder 10% ou ganhar até 40%');
+
+insert into tb_recomendacoes(descricao_recomendacoes, codDoInvestimento, codDoRisco)values
+('Alupar Units (ALUP11), Banco do Brasil (BBAS3), Marfrig (MRFG3), Movida (MOVI3), Multiplan (MULT4), Petrobras (PETR4), Tim (TIMS3), SLC Agrícola (SLCE3), Vivara (VIVA3), CDBs, Tesouro direto, Tesouro Selic','1','1'),
+('Vibra Energia (VBBR3), São Martinho (SMTO3), JBS (JBSS3), Klabin (KLBN11), Simpar (SIMH3), PetroRio (PRIO3), Engie (EGIE3), Vale (VALE3), TAEE11 (TAEE11), Petrobras (PETR4), Randon (RAPT4), Fleury (FLRY3)','1','2'),
+('Bradesco (BBDC4), BR Malls (BRML3), Vivo (VIVT3), PetroRio (PRIO3), Assaí (ASAI3)','1','3'),
+('Equatorial (EQTL3), Banco do Brasil (BBAS3), Bradesco (BBDC4), Bradespar (BRAP4), Carrefour (CRFB3), CSN (CSNA3)','1','4'),
+('Alupar (ALUP11), Cosan (CSAN3), Gerdau (GGBR4), JHSF (JHSF3), Marfrig (MRFG3), Movida (MOVI3), Multiplan (MULT3), Sinqia (SQIA3), Suzano (SUZB3), Tim (TIMS3)','2','1'),
+('B3 (B3SA3), Lojas Renner	(LREN3), Arezzo	(ARZZ3), Weg	(WEGE3), Suzano	(SUZB3), Itaú Unibanco (ITUB4), Petrobras (PETR4), Itaúsa (ITSA4), Copel (CPLE6), Gerdau (GGBR4)','2','2'),
+('Petrobras (PETR4), VALE (VALE3), Iguatemi (IGTI11), JBS (JBSS3), JHFS (JHFS3), XP, CDBs','2','3'),
+('Vale (VALE3), Banco do Brasil (BBAS3), PetroRio (PRIO3), 3R Petroleum (RRRP3), CBA (CBAV3), Simpar (SIMH3), Bresco Logística (BRCO11), Microsoft (MSFT34)','2','4'),
+('Multilaser (MLAS3), Klabin (KLBN11), PetroRio (PRIO3), Santander (SANB11), Transmissão Paulista (TRPL4), Itaú Unibanco (ITUB4), Alupar (ALUP11), Arezzo (ARZZ3), Energias BR (ENBR3), Vivara (VIVA3)','3','1'),
+('Vale (VALE3), JHSF (JHSF3), Raizen (RAIZ4), Energias do Brasil (ENBR3), PetroRio (PRIO3), Tim (TIMS3), Weg (WEGE3), JBS (JBSS3), Booking Holdings – BDR (BKNG3), Copasa (CSMG3)','3','2'),
+('Natura & Co (NTCO3), Bradesco (BBDC4), Banco BTG (BPAC11), Petz (PETZ3), CVC (CVCB3), Vale (VALE3), Simpar (SIMH3), Grupo Ultra (UGPA3), BRF (BRFS3), Via (VIIA3)','3','3'),
+('Alupar (ALUP11), Cosan (CSAN3), Gerdau (GGBR4), JHSF (JHSF3), Marfrig (MRFG3), Movida (MOVI3), Multiplan (MULT3), Sinqia (SQIA3), Suzano (SUZB3), Vale (VALE3), Kepler Weber (KEPL3)','3','4'),
+('BRF (BRFS3), Cogna (COGN3), Inter (BIDI11), IRB Brasil (IRBR3), Magazine Luiza (MGLU3), Méliuz (CASH3), Natura (NTCO3), Nubank (NUBR33), Oi (OIBR3), Via (VIIA3), CDBS','4','1'),
+('Vibra Energia (VBBR3), São Martinho (SMTO3), JBS (JBSS3), Klabin (KLBN11), CDBs, XP, Banco do Brasil (BBAS3), Lojas Renner (LREN3), Cemig (CMIG4)','4','2'),
+('Tesouro direto, CDBS, Tesouro Selic, Tesouro direto, Sinqia (SQIA3), Vamos (VAMO3), PetroRio (PRIO3), Vale (VALE3), Kepler Weber (KEPL3)','4','3'),
+('CDBs, XP, Banco do Brasil (BBAS3), Lojas Renner (LREN3), Cemig (CMIG4), Iguatemi (IGTI11), Suzano (SUZB3), Petrobras (PETR4), Vale (VALE3), Weg (WEGE3), Ambev (ABEV3), JHSF (JHSF3)','4','4');
+  
+
+-- --------------------------------------------------------
+-- Mensagens enviadas pela página de suporte
+-- --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `tb_suporte` (
+  `id_suporte` int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `nome_suporte` varchar(100) NOT NULL,
+  `email_suporte` varchar(150) NOT NULL,
+  `assunto_suporte` varchar(150) NOT NULL,
+  `mensagem_suporte` text NOT NULL,
+  `data_suporte` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+) DEFAULT CHARSET=utf8mb4;
+
+-- Histórico do simulador (um registro por simulação de usuário logado)
+CREATE TABLE IF NOT EXISTS tb_simulacao (
+  id_simulacao INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  id_usuario INT NOT NULL,
+  data_simulacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  valor_inicial DECIMAL(12,2) NOT NULL,
+  aporte_mensal DECIMAL(12,2) NOT NULL,
+  anos TINYINT UNSIGNED NOT NULL,
+  respostas VARCHAR(100) NOT NULL,
+  pontos TINYINT UNSIGNED NOT NULL,
+  perfil VARCHAR(12) NOT NULL,
+  selic DECIMAL(5,2) NOT NULL,
+  KEY idx_simulacao_usuario (id_usuario),
+  CONSTRAINT fk_simulacao_usuario FOREIGN KEY (id_usuario) REFERENCES tb_usuario (id_usuario) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

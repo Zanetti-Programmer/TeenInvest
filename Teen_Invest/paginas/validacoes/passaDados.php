@@ -1,98 +1,75 @@
-﻿<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alteração de Dados</title>
-    <script language="javascript" type="text/javascript">
-        function f_mostraDeu() {
-            alert("Dados alterados com sucesso !");
-        }
-
-        function f_mostraNaoDeu() {
-            alert("Não foi possivel a alterção dos dados !");
-        }
-    </script>
-</head>
-<body>
-    
-</body>
-</html>
-
 <?php
+require __DIR__ . '/../../bd/usuarios.php';
 
-    /*Para forçar mostrar os erros*/
-    ini_set('display_errors',1);
-    ini_set('display_startup_erros',1);
-    error_reporting(E_ALL);
+if (empty($_SESSION['id'])) {
+    redirecionar('../Login.php');
+}
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirecionar('../Perfil.php');
+}
 
-    /*pegando os dados vindos do formulario */
-    $pn=$_POST["PrimeiroNome"];
-    $un=$_POST["UltimoNome"];
-    $n=$_POST["nascimento"];
-    $cpf=$_POST["cpf"];
-    $t=$_POST["telefone"];
-    $e=$_POST["email"];
-    $s=$_POST["senha"];
+$id = (int) $_SESSION['id'];
+$usuario = buscarUsuarioPorId($con, $id);
+if (!$usuario) {
+    session_destroy();
+    redirecionar('../Login.php');
+}
 
-    session_start();
+$pn = trim($_POST['PrimeiroNome'] ?? '');
+$un = trim($_POST['UltimoNome'] ?? '');
+$email = trim($_POST['email'] ?? '');
+$cpf = preg_replace('/\D/', '', $_POST['cpf'] ?? '');
+$telefone = trim($_POST['telefone'] ?? '');
+$nascimento = trim($_POST['nascimento'] ?? '');
+$senhaAtual = $_POST['senha_atual'] ?? '';
+$novaSenha = $_POST['nova_senha'] ?? '';
 
-    /*1-definindo a conexao -local, usuario, senha e banco de dados*/
-    include("../../bd/conexao.php");
-    
-    /*2-definindo o comando sql a ser usado */
-    $comandoSql="update tb_usuario set primeironome_usuario='$pn', ultimonome_usuario='$un', cpf_usuario='$cpf', email_usuario='$e', nascimento_usuario='$n', telefone_usuario='$t', senha_usuario='$s' where id_usuario=" . $_SESSION['id'];
-
-    /*4-pegando os dados armazenados e exibindo*/
-    $result= mysqli_query($con, $comandoSql);
-
-    /*4-conferindo se o registro foi inserido*/  
-    if($result==true){
-
-        echo '<script>f_mostraDeu();</script>';
-        header("Location: ../menu.php");
-
-        $_SESSION["pn"]=$pn;
-        $_SESSION["un"]=$un;
-        $_SESSION["e"]=$n;
-        $_SESSION["cpf"]=$cpf;
-        $_SESSION["n"]=$n;
-        $_SESSION["t"]=$t;
-        $_SESSION["s"]=$s;
-
-        /*5-selecionando e pegando os dados que foram inseridos*/
-        $comandoSql2="select * from tb_usuario where id_usuario=" . $_SESSION['id'];
-
-        /*6-conferendo tudo que foi inserido e colocando em uma variavel*/
-        $resultado = mysqli_query($con, $comandoSql2);
-
-        /*7-passando os dados inseridos para a secao*/
-        if($dados=mysqli_fetch_assoc($resultado)){
-
-            $_SESSION["tipo"]=$dados["tipo"];
-
-            //include "teste.php";
-            //var_dump($_SESSION);
-            //var_dump($bd);
-            //var_dump($pn, $un, $e, $cpf, $n, $t, $s);
-            //var_dump($resultado);
-            //exit;
-            
-            //echo '<script>f_mostraDeu();</script>';
-
-        }
-
-    } else{
-
-        var_dump($_SESSION);
-        exit;
-
-        echo '<script>f_mostraNaoDeu();</script>';
-        ?>
-            <!--<script>
-                window.location.href = "../menu.php";
-            </script>-->
-        <?php
+$erro = null;
+if ($pn === '' || $un === '' || $email === '') {
+    $erro = 'Nome, sobrenome e e-mail são obrigatórios.';
+} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $erro = 'Informe um e-mail válido.';
+} elseif ($cpf !== '' && strlen($cpf) !== 11) {
+    $erro = 'O CPF deve ter 11 dígitos.';
+} elseif ($nascimento !== '' && !DateTime::createFromFormat('Y-m-d', $nascimento)) {
+    $erro = 'Data de nascimento inválida.';
+} elseif (!conferirSenha($con, $usuario, $senhaAtual)) {
+    $erro = 'Senha atual incorreta. Digite sua senha para salvar as alterações.';
+} elseif ($novaSenha !== '' && strlen($novaSenha) < 6) {
+    $erro = 'A nova senha precisa ter pelo menos 6 caracteres.';
+} else {
+    $outro = buscarUsuarioPorEmail($con, $email);
+    if ($outro && (int) $outro['id_usuario'] !== $id) {
+        $erro = 'Esse e-mail já está em uso por outra conta.';
     }
-?>
+}
+
+if ($erro) {
+    avisar('danger', $erro);
+    redirecionar('../Perfil.php');
+}
+
+$cpf = $cpf !== '' ? $cpf : null;
+$nascimento = $nascimento !== '' ? $nascimento : null;
+$telefone = $telefone !== '' ? $telefone : null;
+
+$stmt = mysqli_prepare($con, 'UPDATE tb_usuario SET primeironome_usuario = ?, ultimonome_usuario = ?, cpf_usuario = ?, email_usuario = ?, nascimento_usuario = ?, telefone_usuario = ? WHERE id_usuario = ?');
+mysqli_stmt_bind_param($stmt, 'ssssssi', $pn, $un, $cpf, $email, $nascimento, $telefone, $id);
+
+try {
+    mysqli_stmt_execute($stmt);
+} catch (mysqli_sql_exception $ex) {
+    avisar('danger', $ex->getCode() === 1062 ? 'Esse CPF já está cadastrado em outra conta.' : 'Não foi possível salvar as alterações.');
+    redirecionar('../Perfil.php');
+}
+
+if ($novaSenha !== '') {
+    $hash = password_hash($novaSenha, PASSWORD_BCRYPT);
+    $stmt = mysqli_prepare($con, 'UPDATE tb_usuario SET senha_usuario = ? WHERE id_usuario = ?');
+    mysqli_stmt_bind_param($stmt, 'si', $hash, $id);
+    mysqli_stmt_execute($stmt);
+}
+
+iniciarSessao(buscarUsuarioPorId($con, $id));
+avisar('success', 'Dados alterados com sucesso.');
+redirecionar('../Perfil.php');

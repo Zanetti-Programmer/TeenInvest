@@ -1,11 +1,7 @@
-﻿ 
- <?php
-  session_start();
-  //destruindo (limpando as variaves de sessao)
-  session_destroy();
-  
-  //redirecionando para o inicio ao sair
-  header("Location: ../index.php");
-  
- ?>
- 
+<?php
+// Encerra a sessão e volta para a página inicial
+session_start();
+$_SESSION = [];
+session_destroy();
+header('Location: ../index.php');
+exit;

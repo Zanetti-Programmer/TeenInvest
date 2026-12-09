@@ -1,0 +1,499 @@
+/* Ajustes do Teen Invest sobre o Bootstrap 6.
+   CSS fora de @layer tem prioridade sobre as camadas do Bootstrap. */
+
+:root {
+  /* O site foi desenhado em tema claro; o Bootstrap 6 seguiria o modo escuro do sistema */
+  color-scheme: light;
+}
+
+:root,
+:host {
+  /* Azul da marca (#2055a6) nos tokens da cor "primary" */
+  --bs-primary-base: #2055a6;
+  --bs-primary-bg: #2055a6;
+  --bs-primary-fg: light-dark(#2055a6, #8fb3ec);
+  --bs-primary-fg-emphasis: light-dark(#153a73, #b9cff3);
+  --bs-primary-border: #2055a6;
+  --bs-primary-contrast: #fff;
+  --bs-primary-focus-ring: color-mix(in oklab, #2055a6, transparent 60%);
+  --bs-primary-bg-subtle: light-dark(#e6edf8, #12305e);
+  --bs-primary-bg-muted: light-dark(#cdddf2, #183d76);
+
+  --bs-body-font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --ti-azul: #2055a6;
+  --ti-azul-escuro: #153a73;
+}
+
+body {
+  font-family: var(--bs-body-font-family);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body > main,
+body > .app-main {
+  flex: 1 0 auto;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Poppins", sans-serif;
+}
+
+/* ---------- Cabeçalho das páginas internas ---------- */
+.app-header-wrap {
+  z-index: 1020;
+}
+
+.app-navbar {
+  --bs-navbar-padding-y: .5rem;
+  background: linear-gradient(90deg, var(--ti-azul-escuro), var(--ti-azul));
+  box-shadow: 0 2px 12px rgb(0 0 0 / .15);
+}
+
+.app-navbar .navbar-brand {
+  color: #fff;
+  font-family: "Poppins", sans-serif;
+  letter-spacing: .02em;
+}
+
+.app-navbar .nav-link {
+  color: rgb(255 255 255 / .82);
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  border-radius: var(--bs-radius-4, .5rem);
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus-visible {
+  color: #fff;
+}
+
+/* Dentro da gaveta (celular) o fundo é o do tema escuro do Bootstrap */
+.app-navbar .drawer {
+  --bs-drawer-bg: var(--ti-azul-escuro);
+}
+
+.app-navbar .nav-link.active {
+  color: #fff;
+  background: rgb(255 255 255 / .14);
+}
+
+@container (width >= 1024px) {
+  .app-navbar .navbar-nav {
+    gap: .25rem;
+  }
+}
+
+/* ---------- Cabeçalho de página (título + subtítulo) ---------- */
+.page-hero {
+  background: linear-gradient(135deg, #f3f6fc, #e6edf8);
+  padding-block: 3rem 2.5rem;
+  text-align: center;
+}
+
+.page-hero h1 {
+  color: var(--ti-azul);
+  font-weight: 600;
+}
+
+.page-hero p {
+  max-width: 42rem;
+  margin-inline: auto;
+  color: var(--bs-fg-2);
+}
+
+/* ---------- Cartões ---------- */
+.card-hover {
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 .5rem 1.25rem rgb(32 85 166 / .15);
+}
+
+/* ---------- Rodapé ---------- */
+#footer .footer-top h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: .75rem;
+}
+
+#footer .credits a {
+  color: var(--ti-azul);
+}
+
+.back-to-top {
+  position: fixed;
+  visibility: hidden;
+  opacity: 0;
+  right: 15px;
+  bottom: 15px;
+  z-index: 996;
+  background: var(--ti-azul);
+  width: 40px;
+  height: 40px;
+  border-radius: 50px;
+  transition: all .4s;
+}
+
+.back-to-top i {
+  font-size: 28px;
+  color: #fff;
+  line-height: 0;
+}
+
+.back-to-top.active {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* ---------- Formulários de login/cadastro ---------- */
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: linear-gradient(180deg, #f4f6fb 0%, #2055a6 70%, #153a73 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 26rem;
+}
+
+/* ---------- Cursos ---------- */
+.curso-img {
+  height: 180px;
+  object-fit: contain;
+  padding: 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid var(--bs-border-color, #e5e7eb);
+}
+
+/* ---------- Notícias ---------- */
+.noticia-img {
+  height: 190px;
+  object-fit: cover;
+}
+
+/* ---------- Informações ---------- */
+.info-icone {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: .75rem;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--ti-azul);
+  font-size: 1.5rem;
+}
+
+/* ---------- Sobre nós ---------- */
+.membro-foto {
+  object-fit: cover;
+  border: 4px solid var(--bs-primary-bg-subtle);
+}
+
+/* ---------- Perfil ---------- */
+.perfil-avatar {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--ti-azul);
+  color: #fff;
+  font: 600 1.75rem "Poppins", sans-serif;
+}
+
+/* ---------- Simulador ---------- */
+.simulador-hero {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 55vh;
+  padding-block: 4rem;
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgb(10 25 50 / .9) 0%, rgb(10 25 50 / .55) 60%, rgb(10 25 50 / .2) 100%),
+    url("../Img/simulador/fundoINVEST.jpg") center / cover no-repeat;
+}
+
+.simulador-hero-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 40rem;
+}
+
+.perfil-icone {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+/* ---------- Termos / privacidade ---------- */
+.politica section + section {
+  margin-top: 1.5rem;
+}
+
+.politica section {
+  scroll-margin-top: 5rem;
+}
+
+/* ---------- Página inicial (tema Bethany) ---------- */
+#header .mobile-nav-toggle {
+  padding-inline: 1rem;
+}
+
+/* Cartão de Informações aberto por link (#ancora) */
+.info-card {
+  scroll-margin-top: 5rem;
+}
+
+.info-card:target {
+  outline: 3px solid var(--ti-azul);
+  outline-offset: 2px;
+}
+
+/* ---------- Simulador: resultado ---------- */
+.sim-grafico-area {
+  --sim-esperado: #257de0;
+  --sim-poupanca: #f47230;
+  --sim-investido: #6b7280;
+  --sim-superficie: #fff;
+  position: relative;
+}
+
+.sim-grafico {
+  min-height: 260px;
+  border-radius: .5rem;
+  touch-action: pan-y;
+}
+
+.sim-grafico:focus-visible {
+  outline: 2px solid var(--ti-azul);
+  outline-offset: 4px;
+}
+
+.sim-svg {
+  display: block;
+  overflow: visible;
+}
+
+.sim-eixo text,
+.sim-rotulos text {
+  font-size: 12px;
+  fill: #5b6170;
+}
+
+.sim-rotulos text {
+  fill: #1f2430;
+  font-weight: 600;
+}
+
+.sim-grade {
+  stroke: #e7e9ee;
+  stroke-width: 1;
+}
+
+.sim-base {
+  stroke: #b8bdc7;
+  stroke-width: 1;
+}
+
+.sim-faixa {
+  fill: var(--sim-esperado);
+  fill-opacity: .14;
+}
+
+.sim-linha {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.sim-linha.sim-l-esperado { stroke: var(--sim-esperado); stroke-width: 2.5; }
+.sim-linha.sim-l-poupanca { stroke: var(--sim-poupanca); }
+.sim-linha.sim-l-investido { stroke: var(--sim-investido); stroke-dasharray: 5 4; }
+
+.sim-mira line {
+  stroke: #1f2430;
+  stroke-opacity: .35;
+  stroke-width: 1;
+}
+
+.sim-ponto {
+  stroke: var(--sim-superficie);
+  stroke-width: 2;
+}
+
+.sim-ponto.sim-l-esperado { fill: var(--sim-esperado); }
+.sim-ponto.sim-l-poupanca { fill: var(--sim-poupanca); }
+.sim-ponto.sim-l-investido { fill: var(--sim-investido); }
+
+/* Legenda e amostras (linha para linhas, retângulo para a área) */
+.sim-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  font-size: .8125rem;
+  color: #5b6170;
+}
+
+.sim-legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.sim-amostra {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 0;
+  border-top: 2.5px solid;
+}
+
+.sim-amostra.sim-l-esperado { border-color: #257de0; }
+.sim-amostra.sim-l-poupanca { border-color: #f47230; }
+.sim-amostra.sim-l-investido { border-top-style: dashed; border-color: #6b7280; }
+.sim-amostra.sim-l-faixa { height: 10px; border: 0; border-radius: 2px; background: rgb(37 125 224 / .2); }
+
+/* Tooltip */
+.sim-dica {
+  position: absolute;
+  z-index: 2;
+  min-width: 15rem;
+  padding: .625rem .75rem;
+  border: 1px solid #e3e6eb;
+  border-radius: .5rem;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(15 23 42 / .12);
+  font-size: .8125rem;
+  pointer-events: none;
+}
+
+.sim-dica-titulo {
+  margin-bottom: .375rem;
+  color: #5b6170;
+  font-weight: 600;
+}
+
+.sim-dica-linha {
+  display: grid;
+  grid-template-columns: 16px auto 1fr;
+  align-items: center;
+  gap: .5rem;
+  line-height: 1.6;
+}
+
+.sim-dica-linha strong {
+  color: #1f2430;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-dica-linha span:last-child {
+  color: #5b6170;
+}
+
+.sim-tabela summary {
+  cursor: pointer;
+  color: var(--ti-azul);
+}
+
+.sim-tabela[open] summary {
+  margin-bottom: .75rem;
+}
+
+.sim-tabela td {
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-destaque {
+  border-color: var(--ti-azul);
+  box-shadow: inset 0 3px 0 var(--ti-azul);
+}
+
+/* Escala do perfil */
+.sim-escala-trilho {
+  position: relative;
+  height: 8px;
+  margin-block: .75rem .375rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #d4e6fb 0 40.9%, #a9cdf6 40.9% 68.2%, #6faaf0 68.2%);
+}
+
+.sim-escala-marca {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--ti-azul);
+  box-shadow: 0 1px 4px rgb(0 0 0 / .3);
+  transform: translate(-50%, -50%);
+}
+
+/* Barra da carteira: segmentos com 2px de espaço */
+.sim-alocacao {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+
+.sim-alocacao span {
+  flex-basis: 0;
+}
+
+.sim-alocacao span:first-child { border-radius: 4px 0 0 4px; }
+.sim-alocacao span:last-child { border-radius: 0 4px 4px 0; }
+
+.sim-quadrado {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: .3rem;
+  border-radius: 3px;
+}
+
+.sim-premissas summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.sim-premissas summary::-webkit-details-marker {
+  display: none;
+}
+
+.sim-premissas:not([open]) summary {
+  border-bottom: 0;
+}
+
+.sim-premissas li + li {
+  margin-top: .375rem;
+}
+
+/* Números dos cartões do resultado: encolhem em vez de quebrar a linha */
+.sim-valor {
+  font-size: clamp(1.25rem, 1.1rem + 0.9vw, 1.75rem);
+  line-height: 1.25;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-seta {
+  transition: transform .2s;
+}
+
+.sim-premissas[open] .sim-seta {
+  transform: rotate(180deg);
+}

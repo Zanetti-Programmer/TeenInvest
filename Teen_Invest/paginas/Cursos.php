@@ -1,237 +1,127 @@
+<?php
+require __DIR__ . '/View/base.php';
+require_once __DIR__ . '/../bd/conexao.php';
+
+$busca = trim($_GET['pesquisar'] ?? $_POST['pesquisar'] ?? '');
+if ($busca !== '') {
+    $stmt = mysqli_prepare($con, 'SELECT * FROM tb_cursos WHERE nome_cursos LIKE ? ORDER BY id_curos DESC');
+    $termo = '%' . $busca . '%';
+    mysqli_stmt_bind_param($stmt, 's', $termo);
+    mysqli_stmt_execute($stmt);
+    $resultado = mysqli_stmt_get_result($stmt);
+} else {
+    $resultado = mysqli_query($con, 'SELECT * FROM tb_cursos ORDER BY id_curos DESC');
+}
+$cursos = mysqli_fetch_all($resultado, MYSQLI_ASSOC);
+
+$titulo = 'Cursos';
+?>
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-BR" data-bs-theme="light">
 
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="">
-  <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
-  <meta name="generator" content="Hugo 0.88.1">
-  <title>Cursos</title>
-  <link rel="icon" href="../Img/icones/favicon_io/favicon.ico">
-
-  <?php
-    session_start();
-  ?>
-
-  <script language="javascript" type="text/javascript">
-    function f_mostraDeu() {
-      alert("Curso inserido com sucesso !");
-    }
-
-    function f_mostraNaoDeu() {
-      alert("Não foi possivel a inserção do curso !");
-    }
-
-    function validaExcluir() {
-      resp = window.confirm("Deseja realmente excluir o curso ?");
-
-      if(resp==true){
-        window.location.href = "validacoes/excluiCursos.php?id={<?php $_SESSION["id_curso"] ?>}";
-      }
-    }
-  </script>
-
-  <style>
-    .bd-placeholder-img {
-      font-size: 1.125rem;
-      text-anchor: middle;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      user-select: none;
-    }
-
-    @media (min-width: 768px) {
-      .bd-placeholder-img-lg {
-        font-size: 3.5rem;
-      }
-    }
-
-    strong {
-      font-family: "Poppins", sans-serif;
-      font-size: 23px;
-    }
-
-    .fundoE {
-      background: #ffffff;
-    }
-
-    .fundoT {
-      background: #f8f9fa;
-    }
-  </style>
-
-  <!-- Bootstrap core CSS -->
-  <link href="../css/bootstrap.min.css" rel="stylesheet">
-  <link href="../css/style.css" rel="stylesheet">
-  <link href="../css/testeMenu.css" rel="stylesheet">
-  <link href="../css/cursos.css" rel="stylesheet">
-
-  <!-- Vendor CSS Files -->
-  <link href="../vendor/aos/aos.css" rel="stylesheet">
-  <link href="../vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="../vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-  <link href="../vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-  <link href="../vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-  <link href="../vendor/remixicon/remixicon.css" rel="stylesheet">
-  <link href="../vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+  <?php include __DIR__ . '/View/head.php'; ?>
 </head>
 
 <body>
-  <header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
-    <a class="navbar-brand" href="menu.php">
-      <img src="../Img/Logo/teste2.png" width="43px" height="23%" alt="Logo do Site">&nbsp &nbsp
-      <strong>Teen Invest</strong>
-    </a>
+  <?php include __DIR__ . '/View/app_header.php'; ?>
 
-    <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <!--<form class="" method="POST" action="validacoes/pesquisarCursos.php">
-      <input class="form-control form-control-dark w-100" type="text" name="pesquisar" placeholder="Pesquisar">
-      <input type="submit" value="Buscar">
-    </form> -->
-
-    <form class="search-box" method="POST" action="Cursos.php">
-      <div class="search-box">
-        <input type="text" class="search-text" name="pesquisar" placeholder="Pesquisar...">
-        <a class="search-btn" type="submit" value="Buscar">
-          <img class="loupe-blue" src="../Img/cursos/loupe-blue.svg" alt="" width="25px" height="25px">
-          <img class="loupe-white" src="../Img/cursos/loupe-white.svg" alt="" width="25px" height="25px">
-        </a>
-      </div>
-    </form>
-
-    <ul class="navbar-nav px-5">
-      <li class="nav-item text-nowrap">
-        <a class="nav-link" href="">
-          <i class="fa-solid fa-arrow-right-from-bracket"></i>
-
-        </a>
-      </li>
-    </ul>
-  </header>
-
-  <main class="fundoT">
-    <section class="py-5 text-center container" style="width: 100%;">
-      <div class="row py-lg-5">
-        <div class="col-lg-6 col-md-8 mx-auto">
-          <h1 class="txtCurso">Cursos</h1>
-          <p class="lead text-muted">Alguns cursos para você que quer aprender mais sobre educação financeira!</p>
-        </div>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1 class="fs-4xl">Cursos</h1>
+        <p class="fs-lg">Alguns cursos para você que quer aprender mais sobre educação financeira!</p>
+        <form class="d-flex gap-3 mx-auto mt-7" style="max-width: 28rem" method="get" action="Cursos.php" role="search">
+          <input class="form-control" type="search" name="pesquisar" value="<?= e($busca) ?>" placeholder="Pesquisar cursos..." aria-label="Pesquisar cursos">
+          <button class="btn btn-solid theme-primary" type="submit"><i class="bi bi-search"></i><span class="visually-hidden">Buscar</span></button>
+        </form>
       </div>
     </section>
 
-    <div class="fundoE album py-5">
-      <?php
-      
-      if ($_SESSION["tipo"] == "admin") {
-      ?>
-        <div class="container">
-          <div class="text-center">
-            <h3>Cadastrar Curso</h3>
+    <div class="container py-12">
+      <?php include __DIR__ . "/View/aviso.php"; ?>
+      <?php if ($admin): ?>
+        <details class="card shadow-sm mb-12">
+          <summary class="card-header fw-semibold d-flex flex-row align-items-center gap-3" style="cursor: pointer">
+            <i class="bi bi-plus-circle"></i> Cadastrar curso
+          </summary>
+          <div class="card-body">
+            <form name="CadastraCurso" action="validacoes/cadastraCursos.php" method="POST" enctype="multipart/form-data" class="row g-5">
+              <div class="md:col-6">
+                <label class="form-label" for="nomeCurso">Nome do curso</label>
+                <input type="text" id="nomeCurso" class="form-control" name="nomeCurso" required>
+              </div>
+              <div class="md:col-3">
+                <label class="form-label" for="preco">Preço</label>
+                <input type="text" id="preco" class="form-control" placeholder="Ex.: 49.90 ou Grátis" name="preco" required>
+              </div>
+              <div class="md:col-3">
+                <label class="form-label" for="imagem">Imagem</label>
+                <input type="file" id="imagem" class="form-control" name="imagem" accept="image/*">
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="descricao">Descrição</label>
+                <textarea id="descricao" class="form-control" name="descricao" required rows="5">Público-alvo: Iniciantes/Iniciados/Jovens e Adultos<br>
+Carga horária: Total em horas<br>
+Formato: Online ou não<br>
+Oferece certificado? Sim/Não</textarea>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="link">Link do curso</label>
+                <input type="url" id="link" class="form-control" name="link" placeholder="https://..." required>
+              </div>
+              <div class="col-12">
+                <button class="btn btn-solid theme-primary" name="cadastrar" value="cadastrar">Cadastrar curso</button>
+              </div>
+            </form>
           </div>
-          <form name="CadastraCurso" action="validacoes/cadastraCursos.php" method="POST" enctype="multipart/form-data">
-            <div class="form mt-3">
-              <div>
-                <input type="text" placeholder="Nome do curso" class="form-control" name="nomeCurso" required="required"><br>
-                <textarea type="text" placeholder="Descrição" class="form-control" name="descricao" required="required" rows="5">
-                  Público-alvo: Iniciantes/Iniciados/Jovens e Adultos<br>
-                  Carga horária: Total em horas<br>
-                  Formato: Online ou não<br>
-                  Oferece certificado? Sim/Não
-                </textarea>
-              </div><br>
-              <div>
-                <input type="text" class="form-control" placeholder="Preço" name="preco" required="required">
-              </div><br>
-              <div>
-                <input type="text" class="form-control" placeholder="Link da Publicação" name="link" required="required">
-              </div><br>
-              <div>
-                <label for="imagem">Imagem:</label>
-                <input type="file" name="imagem" />
+        </details>
+      <?php endif; ?>
+
+      <?php if ($busca !== ''): ?>
+        <p class="fg-2 mb-7">
+          <?= count($cursos) ?> resultado(s) para "<strong><?= e($busca) ?></strong>" —
+          <a href="Cursos.php">ver todos</a>
+        </p>
+      <?php endif; ?>
+
+      <div class="row row-cols-1 sm:row-cols-2 lg:row-cols-3 g-7">
+        <?php foreach ($cursos as $curso):
+          $preco = $curso['preco_cursos'];
+          $gratis = !is_numeric(str_replace(',', '.', $preco)); ?>
+          <div class="col">
+            <article class="card card-hover h-100 shadow-sm">
+              <img src="../Img/cursos/<?= e($curso['img_cursos']) ?>" class="card-img-top curso-img" alt="<?= e($curso['nome_cursos']) ?>">
+              <div class="card-body">
+                <h2 class="fs-lg fw-semibold mb-0"><?= e($curso['nome_cursos']) ?></h2>
+                <p class="small fg-2 mb-0"><?= strip_tags($curso['descricao_cursos'], '<br>') ?></p>
               </div>
-              <div class="mt-4 proceed">
-              <button class="btn btn-cor text-center btn-outline-secondary btnGraf" name="cadastrar" value="cadastrar">
-                  <div class="text-right">
-                    <span>
-                      Cadastrar Curso
-                    </span>
-                  </div>
-                </button>
-              </div><br>
-          </form>
-        </div>
-      <?php
-      }
-      ?>
-      <div class="container">
-
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
-
-          <?php
-          /*1- definindo a conexao - local, usuario, senha e banco de dados*/
-          include("../bd/conexao.php");
-
-          /*2-selecionando e pegando os dados que foram inseridos*/
-          $comandoSql2 = "select * from tb_cursos order by id_curos desc";
-          
-          if(isset($_POST) && isset($_POST['pesquisar'])){
-            $comandoSql2 = "select * from tb_cursos where nome_cursos like '%{$_POST['pesquisar']}%' limit 5";
-          }
-
-          $comandoSql3 = "select max(id_curos) from tb_cursos";
-
-          /*3-conferendo tudo que foi inserido e colocando em uma variavel*/
-          $resultado = mysqli_query($con, $comandoSql2);
-
-          $resultado1 = mysqli_query($con, $comandoSql3);
-
-          if($dados1 = mysqli_fetch_assoc($resultado1)){
-            $_SESSION["id_curso"] = $dados1["max(id_curos)"];
-          }
-
-          while ($dados = mysqli_fetch_assoc($resultado)) {
-            $nome = $dados["nome_cursos"];
-            $descricao = $dados["descricao_cursos"];
-            $preco = $dados["preco_cursos"];
-            $link = $dados["link_cursos"];
-            $img = $dados["img_cursos"];
-            
-          ?>
-            <div class="col">
-              <div class="card shadow-sm">
-                <center><?php echo '<img src="../Img/cursos/' . $dados['img_cursos'] . '" width="270px" height="270px" alt="">'; ?>
-                  <div class="card-body">
-                    <p class="card-text txtValor"> <?php echo $nome ?></p>
-                    <p><?php echo $descricao ?></p>
-                    <div class="d-flex justify-content-between align-items-center">
-                      <div class="btn-group">
-                        <a href="<?php echo $link ?>">
-                          <button type="button" class="btn btn-outline-secondary btnGraf">Começar</button>
-                          <?php
-                          if ($_SESSION["tipo"] == "admin") {
-                            echo "<a type='button' name='excluir' class='btn btn-danger' onclick=validaExcluir()>Excluir curso</a>";
-                          }
-                          ?>
-                        </a>
-                      </div>
-                      <small class="<?php if (is_numeric($preco) == true) { ?> text txtValor<?php } else { ?> text txtGratis<?php } ?>"><?php if (is_numeric($preco) == true) {echo 'R$ ' . $preco;} else {echo $preco;} ?></small>
-                    </div>
-                  </div>
+              <div class="card-footer d-flex justify-content-between align-items-center gap-3">
+                <div class="d-flex gap-3">
+                  <a class="btn btn-sm btn-solid theme-primary" href="<?= e($curso['link_cursos']) ?>" target="_blank" rel="noopener">Começar</a>
+                  <?php if ($admin): ?>
+                    <form method="post" action="validacoes/excluiCursos.php" onsubmit="return confirm('Deseja realmente excluir o curso?')">
+                      <input type="hidden" name="id" value="<?= (int) $curso['id_curos'] ?>">
+                      <button type="submit" class="btn btn-sm btn-outline theme-danger">Excluir</button>
+                    </form>
+                  <?php endif; ?>
+                </div>
+                <span class="badge <?= $gratis ? 'theme-success' : 'theme-primary' ?>">
+                  <?= $gratis ? e($preco) : 'R$ ' . e(number_format((float) str_replace(',', '.', $preco), 2, ',', '.')) ?>
+                </span>
               </div>
-            </div>
-          <?php
-          }
-          ?>
-        </div>
+            </article>
+          </div>
+        <?php endforeach; ?>
       </div>
+
+      <?php if (!$cursos): ?>
+        <p class="text-center fg-2 py-12">Nenhum curso encontrado.</p>
+      <?php endif; ?>
     </div>
   </main>
-  <?php include "./View/template.php"; ?>
-  <script src="../assets/dist/js/bootstrap.bundle.min.js"></script>
+
+  <?php include __DIR__ . '/View/template.php'; ?>
 </body>
 
 </html>

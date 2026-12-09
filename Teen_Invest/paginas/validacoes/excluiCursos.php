@@ -1,55 +1,11 @@
-﻿<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alteração de Dados</title>
-    <script language="javascript" type="text/javascript">
-        function f_mostraDeu() {
-            alert("Exclusão feita com sucesso !");
-        }
-
-        function f_mostraNaoDeu() {
-            alert("Não foi possível realizar a exclusão da sua conta !");
-        }
-    </script>
-</head>
-<body>
-    
-</body>
-</html>
-
 <?php
+require __DIR__ . '/../../bd/admin.php';
+exigirAdmin('../Cursos.php');
 
-session_start();
+$id = (int) ($_POST['id'] ?? 0);
+$stmt = mysqli_prepare($con, 'DELETE FROM tb_cursos WHERE id_curos = ?');
+mysqli_stmt_bind_param($stmt, 'i', $id);
+mysqli_stmt_execute($stmt);
 
-/*1-definindo a conexao -local, usuario, senha e banco de dados*/
-include ("../../bd/conexao.php");
-
-/*2-definindo o comando sql a ser usado */
-$sql="delete from tb_cursos where id_curos=" . $_SESSION["id_curso"];
-
-/*3-executando o comando sql */ 
-$resultado=mysqli_query($con,$sql);
-    
-/*4-conferindo se o registro foi excluido*/  
-if($resultado==true){
-
-    echo '<script> f_mostraDeu(); </script>';
-    header("Location: ../menu.php");
-}else{
-
-    var_dump($idInserido);
-    var_dump($sql);
-    var_dump($_SESSION);
-    exit;
-
-    echo '<script>f_mostraNaoDeu();</script>';
-
-    ?>
-        <!--<script>
-            window.location.href = "../../index.php";
-        </script>-->
-    <?php
-}
+avisar(mysqli_stmt_affected_rows($stmt) ? 'success' : 'danger', mysqli_stmt_affected_rows($stmt) ? 'Curso excluído.' : 'Curso não encontrado.');
+redirecionar('../Cursos.php');

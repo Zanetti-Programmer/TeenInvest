@@ -1,104 +1,134 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+<?php
+require __DIR__ . '/View/base.php';
+require_once __DIR__ . '/../bd/conexao.php';
 
-<title>Suporte</title>
-<link rel="icon" href="../Img/icones/favicon_io/favicon.ico">
+$enviado = false;
+$erro = '';
+$campos = ['nome' => $_SESSION['pn'] ?? '', 'email' => $_SESSION['e'] ?? '', 'assunto' => '', 'mensagem' => ''];
 
-<script language="javascript" type="text/javascript">
-  function v1(){
-    if(form1.name.value=="" && form1.email.value=="" && form1.subject.value=="" && form1.message.value==""){
-      window.alert("Preencha todos os campos.");
-    }else{f_mostraDeu();}
-  }
-  function f_mostraDeu() {
-    alert("Mensagem enviada com sucesso !");
-  }
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    foreach ($campos as $k => $v) {
+        $campos[$k] = trim($_POST[$k] ?? '');
+    }
+    if (in_array('', $campos, true)) {
+        $erro = 'Preencha todos os campos.';
+    } elseif (!filter_var($campos['email'], FILTER_VALIDATE_EMAIL)) {
+        $erro = 'Informe um e-mail válido.';
+    } else {
+        $stmt = mysqli_prepare($con, 'INSERT INTO tb_suporte (nome_suporte, email_suporte, assunto_suporte, mensagem_suporte) VALUES (?, ?, ?, ?)');
+        mysqli_stmt_bind_param($stmt, 'ssss', $campos['nome'], $campos['email'], $campos['assunto'], $campos['mensagem']);
+        $enviado = mysqli_stmt_execute($stmt);
+        if ($enviado) {
+            $campos['assunto'] = $campos['mensagem'] = '';
+        } else {
+            $erro = 'Não foi possível enviar sua mensagem. Tente novamente.';
+        }
+    }
+}
 
-  function f_mostraNaoDeu() {
-    alert("Não foi possivel enviar a mensagem !");
-  }
-</script>
+$mensagens = $admin
+    ? mysqli_fetch_all(mysqli_query($con, 'SELECT * FROM tb_suporte ORDER BY data_suporte DESC LIMIT 50'), MYSQLI_ASSOC)
+    : [];
 
-<!-- Bootstrap core CSS -->
-<link href="../css/bootstrap.min.css" rel="stylesheet">
-<link href="../css/style.css" rel="stylesheet">
-<link href="../css/testeMenu.css" rel="stylesheet">
-<link href="../css/cursos.css" rel="stylesheet">
+$titulo = 'Suporte';
+?>
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
 
-<!-- Vendor CSS Files -->
-<link href="../vendor/aos/aos.css" rel="stylesheet">
-<link href="../vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-<link href="../vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-<link href="../vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-<link href="../vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-<link href="../vendor/remixicon/remixicon.css" rel="stylesheet">
-<link href="../vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+<head>
+  <?php include __DIR__ . '/View/head.php'; ?>
+</head>
 
 <body>
+  <?php include __DIR__ . '/View/app_header.php'; ?>
 
-  <header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
-    <a class="navbar-brand" href="menu.php">
-      <img src="../Img/Logo/teste2.png" width="43px" height="23%" alt="Logo do Site">&nbsp &nbsp
-      <strong>Teen Invest</strong>
-    </a>
-
-    <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <ul class="navbar-nav px-5">
-      <li class="nav-item text-nowrap">
-        <a class="nav-link" href="">
-          <i class="fa-solid fa-arrow-right-from-bracket"></i>
-
-        </a>
-      </li>
-    </ul>
-  </header>
-
-  <!-- Srart Contact Us
-		=========================================== -->
-  <section class="contact-us section bg-gray" id="contact">
-    <div class="container">
-      <div class="row">
-        <div class="col">
-          <div class="title text-center">
-            <h2>Entre em contato conosco.</h2>
-            <p>suporte online!</p>
-          </div>
-        </div>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1 class="fs-4xl">Fale com a gente</h1>
+        <p class="fs-lg">Tem alguma dúvida ou sugestão? Envie uma mensagem para a equipe do Teen Invest.</p>
       </div>
-      <div class="row">
-        <!-- Contact Form -->
-        <div class="contact-form col-12 col-md-6  mx-auto">
-          <form id="form1" name="form1" method="post" action="menu.php" role="form">
+    </section>
 
-            <div class="form-group">
-              <input type="text" placeholder="Seu Nome" class="form-control" name="name" id="name" required="required"><br>
+    <div class="container py-12">
+      <div class="row g-12 justify-content-center">
+        <div class="lg:col-7">
+          <?php if ($enviado): ?>
+            <div class="alert theme-success mb-7" role="status">
+              <i class="bi bi-check-circle"></i> Mensagem enviada! Responderemos no e-mail informado.
             </div>
-
-            <div class="form-group">
-              <input type="email" placeholder="Seu Email" class="form-control" name="email" id="email" required="required"><br>
+          <?php elseif ($erro): ?>
+            <div class="alert theme-danger mb-7" role="alert">
+              <i class="bi bi-exclamation-triangle"></i> <?= e($erro) ?>
             </div>
+          <?php endif; ?>
 
-            <div class="form-group">
-              <input type="text" placeholder="Assunto" class="form-control" name="subject" id="subject" required="required"><br>
+          <form class="card shadow-sm" method="post" action="suporte.php">
+            <div class="card-body">
+              <div class="row g-5">
+                <div class="md:col-6">
+                  <label class="form-label" for="nome">Seu nome</label>
+                  <input type="text" class="form-control" name="nome" id="nome" maxlength="100" value="<?= e($campos['nome']) ?>" required>
+                </div>
+                <div class="md:col-6">
+                  <label class="form-label" for="email">Seu e-mail</label>
+                  <input type="email" class="form-control" name="email" id="email" maxlength="150" value="<?= e($campos['email']) ?>" required>
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="assunto">Assunto</label>
+                  <input type="text" class="form-control" name="assunto" id="assunto" maxlength="150" value="<?= e($campos['assunto']) ?>" required>
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="mensagem">Mensagem</label>
+                  <textarea rows="6" class="form-control" name="mensagem" id="mensagem" required><?= e($campos['mensagem']) ?></textarea>
+                </div>
+              </div>
             </div>
-
-            <div class="form-group">
-              <textarea rows="6" placeholder="Digite sua mensagem" class="form-control" name="message" id="message" required="required"></textarea><br>
-            </div>
-
-            <div id="cf-submit">
-              <input placeholder="" class="btn btn-outline-primary" type="submit" id="contact-submit" class="btn btn-transparent" value="Enviar" onclick="v1()">
+            <div class="card-footer d-flex justify-content-between align-items-center">
+              <a href="suporte/perguntas.php" class="small">Ver perguntas frequentes</a>
+              <button class="btn btn-solid theme-primary" type="submit"><i class="bi bi-send"></i> Enviar</button>
             </div>
           </form>
         </div>
-        <!-- ./End Contact Form -->
-      </div> <!-- end row -->
-    </div> <!-- end container -->
-  </section> <!-- end section -->
-  <?php include "./View/template.php"; ?>
+      </div>
+
+      <?php if ($admin): ?>
+        <section class="mt-12">
+          <h2 class="fs-2xl fw-semibold mb-7">Mensagens recebidas</h2>
+          <?php if (!$mensagens): ?>
+            <p class="fg-2">Nenhuma mensagem ainda.</p>
+          <?php else: ?>
+            <div class="card shadow-sm">
+              <div class="table-responsive">
+                <table class="table table-striped mb-0 align-middle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Data</th>
+                      <th scope="col">De</th>
+                      <th scope="col">Assunto</th>
+                      <th scope="col">Mensagem</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <?php foreach ($mensagens as $m): ?>
+                      <tr>
+                        <td class="text-nowrap"><?= e(date('d/m/Y H:i', strtotime($m['data_suporte']))) ?></td>
+                        <td><?= e($m['nome_suporte']) ?><br><a class="small" href="mailto:<?= e($m['email_suporte']) ?>"><?= e($m['email_suporte']) ?></a></td>
+                        <td><?= e($m['assunto_suporte']) ?></td>
+                        <td><?= nl2br(e($m['mensagem_suporte'])) ?></td>
+                      </tr>
+                    <?php endforeach; ?>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          <?php endif; ?>
+        </section>
+      <?php endif; ?>
+    </div>
+  </main>
+
+  <?php include __DIR__ . '/View/template.php'; ?>
 </body>
 
 </html>

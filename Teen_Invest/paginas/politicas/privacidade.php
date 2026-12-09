@@ -1,137 +1,79 @@
-﻿<!DOCTYPE html>
-<html lang="pt-br">
+<?php
+require __DIR__ . '/../View/base.php';
+
+$secoes = [
+    'declaracao' => ['Declaração de privacidade', [
+        'Esta Declaração de privacidade explica as práticas do Teen Invest, incluindo as suas escolhas, sobre a coleta, o uso e a divulgação de informações, incluindo seus dados pessoais, em relação ao serviço Teen Invest.',
+    ]],
+    'dados' => ['Quais dados coletamos', [
+        'Ao criar uma conta: nome, sobrenome, e-mail e senha. A senha é guardada de forma criptografada (hash) e ninguém da equipe consegue vê-la.',
+        'Se você preencher no seu perfil: CPF, telefone e data de nascimento. Esses campos são opcionais.',
+        'Ao usar a página de suporte: nome, e-mail e a mensagem enviada.',
+        'Usamos apenas um cookie de sessão, necessário para manter você conectado. Não usamos cookies de publicidade.',
+    ]],
+    'uso' => ['Como usamos seus dados', [
+        'Seus dados são usados somente para dar acesso ao site, personalizar sua área (por exemplo, mostrar seu nome) e responder mensagens de suporte. Não vendemos nem compartilhamos seus dados com terceiros.',
+    ]],
+    'direitos' => ['Seus dados e direitos', [
+        'Você pode solicitar confirmação de que tratamos seus dados pessoais, bem como pedir acesso a eles e corrigir ou atualizar dados desatualizados ou incorretos. Você também pode pedir que o Teen Invest exclua seus dados pessoais — ou excluí-los você mesmo, na página Meu perfil.',
+        'Você pode se opor ao uso dos seus dados, pedir que o Teen Invest restrinja esse uso ou solicitar a portabilidade deles. Se tratamos seus dados com base no seu consentimento, você pode retirá-lo a qualquer momento; isso não afeta a legalidade do uso feito antes da retirada.',
+    ]],
+    'alteracoes' => ['Alterações nesta declaração', [
+        'O Teen Invest poderá alterar esta Declaração de privacidade para atender a mudanças na legislação ou no serviço. Mudanças importantes serão avisadas no site. Se não concordar com alguma atualização, você pode excluir a sua conta.',
+    ]],
+];
+
+$titulo = 'Política de privacidade';
+?>
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+
 <head>
-
-  <!-- Basic Page Needs
-  ================================================== -->
-  <meta charset="utf-8">
-  <title>Politicas de Privacidade - Teen Invest</title>
-
-  <!-- Favicon -->
-  <link rel="icon" href="../../Img/icones/favicon_io/favicon.ico">
-
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
-  
-  <!-- PLUGINS CSS STYLE -->
-  <link rel="stylesheet" href="../../css/bootstrap.min.css">
-  <link rel="stylesheet" href="../../css/themify-icons.css">
-  <link rel="stylesheet" href="../../css/slick.css">
-  <link rel="stylesheet" href="../../css/slick-theme.css">
-  <link rel="stylesheet" href="../../css/jquery.fancybox.min.css">
-  <link rel="stylesheet" href="../../css/aos.css">
-  <link href="../../vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-  <link href="../../vendor/remixicon/remixicon.css" rel="stylesheet">
-  <link href="../../vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-
-  <!-- CUSTOM CSS -->
-  <link href="../../css/style1.css" rel="stylesheet">
-
-  <!-- CUSTOM CSS -->
-  <link href="../../css/style.css" rel="stylesheet">
-
+    <?php include __DIR__ . '/../View/head.php'; ?>
 </head>
 
-<body class="body-wrapper" data-spy="scroll" data-target=".privacy-nav">
+<body>
+    <?php include __DIR__ . '/../View/app_header.php'; ?>
 
+    <main>
+        <section class="page-hero">
+            <div class="container">
+                <h1 class="fs-4xl">Política de privacidade</h1>
+                <p class="fs-lg">Como o Teen Invest cuida dos seus dados pessoais.</p>
+            </div>
+        </section>
 
-<!-- ======= Header ======= -->
-<header id="header" class="d-flex align-items-center">
-    <div class="container">
-      <div class="header-container d-flex align-items-center justify-content-between">
-        <div class="logo">
-          <h1 class="text-light"><a href="index.php"><span>Teen Invest</span></a></h1>
-          <!-- Uncomment below if you prefer to use an image logo -->
-           <!--<a href="index.php"><img src="" alt="" class="img-fluid"></a>-->
+        <div class="container py-12">
+            <div class="row g-12">
+                <nav class="lg:col-3" aria-label="Seções">
+                    <div class="sticky-top" style="top: 5rem">
+                        <ul class="nav flex-column">
+                            <?php foreach ($secoes as $id => [$t]): ?>
+                                <li class="nav-item"><a class="nav-link" href="#<?= $id ?>"><?= e($t) ?></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                </nav>
+                <div class="lg:col-9">
+                    <article class="card shadow-sm">
+                        <div class="card-body politica">
+                            <?php foreach ($secoes as $id => [$t, $paragrafos]): ?>
+                                <section id="<?= $id ?>">
+                                    <h2 class="fs-xl fw-semibold"><?= e($t) ?></h2>
+                                    <?php foreach ($paragrafos as $p): ?>
+                                        <p><?= e($p) ?></p>
+                                    <?php endforeach; ?>
+                                </section>
+                            <?php endforeach; ?>
+                            <p class="small fg-3 mb-0">Última atualização: dezembro de 2026. Veja também os <a href="termos.php">Termos de uso</a>.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
         </div>
+    </main>
 
-        <nav id="navbar" class="navbar">
-          <ul>
-            <li><a class="nav-link scrollto active" href="../../index.php">Home</a></li>
-            <li><a class="nav-link scrollto" href="../../index.php#about">Sobre</a></li>
-            <li><a class="nav-link scrollto" href="../../index.php#services">Serviços</a></li>
-            
-            <li><a class="nav-link scrollto" href="../../index.php#team">desenvolvedores</a></li>
-            
-            <li><a class="nav-link scrollto" href="../../paginas/Login">Login</a></li>
-            <li><a class="getstarted scrollto" href="../../paginas/CriarConta.php">Cadastrar-se</a></li>
-          </ul>
-          <i class="bi bi-list mobile-nav-toggle"></i>
-        </nav><!-- .navbar -->
-
-      </div><!-- End Header Container -->
-    </div>
-  </header><!-- End Header -->
-
-<!--================================
-=            Page Title            =
-=================================-->
-
-<section class="section page-title">
-	<div class="container">
-		<div class="row">
-			<div class="col-sm-8 m-auto">
-				<!-- Page Title -->
-				<h1>Politicas de Privacidade</h1>
-				<!-- Page Description -->
-				<p>Esta Declaração de privacidade explica as práticas da Teen Invest,incluindo as suas escolhas como cliente, referentes à coleta, utilização e divulgação de certas informações, incluindo seus dados pessoais, em relação ao serviço Teen Invest.</p>
-			</div>
-		</div>
-	</div>
-</section>
-
-<!--====  End of Page Title  ====-->
-
-
-<!--====================================
-=            Privacy Policy            =
-=====================================-->
-<section class="privacy section pt-0">
-	<div class="container">
-			<div>
-				<div class="block">
-					<!-- User License -->
-					<div id="privacidade" class="policy-item">
-						<div class="title">
-							<h3>Declaração de privacidade de perfil</h3>
-						</div>
-						<div class="policy-details">
-							<p>Esta Declaração de Privacidade rege os dados pessoais que recolhemos a partir dos nossos clientes, do nosso Web site e de outros visitantes online ("o utilizador" ou "do utilizador"), bem como as informações que recolhemos automaticamente a partir das suas visitas online (p. ex., dados recolhidos através de cookies).</p>
-                            <p>A Teen Invest requer seus Dados Pessoais para fornecer a você acesso a este site e para estar em conformidade com obrigações estatutárias, inclusive verificações requeridas pela legislação de exportação pertinente.</p>
-							<p>A Teen Invest se reserva o direito de alterar esta Declaração a qualquer momento. Portanto, solicitaremos que você verifique esta Declaração de privacidade em intervalos regulares. Se mudanças substanciais forem feitas, uma notificação para esse efeito será publicada em nossa página.</p>
-                            <p>Informamos aos usuários registrados e clientes por e-mail sobre grandes alterações a esta Declaração de privacidade.</p>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</section>
-<!--====  End of Privacy Policy  ====-->
-
-<!--============================
-=            Footer            =
-=============================-->
-
-<?php include "../View/template.php"; ?>
-
-  <!-- To Top -->
-  <div class="scroll-top-to">
-    <i class="bi bi-arrow-up-short"></i>
-  </div>
-  
-  <!-- JAVASCRIPTS -->
-  <script src="../../js/jquery.min.js"></script>
-  <script src="../../js/bootstrap.min.js"></script>
-  <script src="../../js/slick.min.js"></script>
-  <script src="../../js/jquery.fancybox.min.js"></script>
-  <script src="../../js/jquery.syotimer.min.js"></script>
-  <script src="../../js/aos.js"></script>
-  <!-- google map -->
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAgeuuDfRlweIs7D6uo4wdIHVvJ0LonQ6g"></script>
-  <script src="../../js/gmap.js"></script>
-  
-  <script src="../../js/script1.js"></script>
+    <?php include __DIR__ . '/../View/template.php'; ?>
 </body>
 
 </html>

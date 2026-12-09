@@ -1,84 +1,47 @@
-﻿<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Criação de Conta</title>
-    <script language="javascript" type="text/javascript">
-        function f_mostraDeu() {
-            alert("Conta criada com sucesso !");
-        }
-
-        function f_mostraNaoDeu() {
-            alert("Não foi possivel a criação da conta !");
-        }
-    </script>
-</head>
-<body>
-    
-</body>
-</html>
-
 <?php
+require __DIR__ . '/../../bd/usuarios.php';
 
-/*pegando os dados vindos do formulario */
-$pn=$_POST["PrimeiroNome"];
-$un=$_POST["UltimoNome"];
-$e=$_POST["email"];
-$s=$_POST["senha"];
-$sc=$_POST["senhac"];
-
-if($s==$sc){
-
-/*1- definindo a conexao - local, usuario, senha e banco de dados*/
-include ("../../bd/conexao.php");
-
-/*2-definindo o comando sql a ser usado */
-$comandoSql1="insert into tb_usuario(primeironome_usuario, ultimonome_usuario, email_usuario,senha_usuario)values('$pn','$un','$e','$s')";
-
-/*3-executando o comando sql */ 
-/*4-conferindo se o registro foi inserido*/  
- if( mysqli_query($con, $comandoSql1) != true ){
-
-    echo '<script>f_mostraNaoDeu();</script>';
-    ?>
-        <script>
-	        window.location.href = "../CriarConta.php";
-	    </script>
-	<?php
- }
-
-/*5-selecionando e pegando os dados que foram inseridos*/
-$comandoSql2="select * from tb_usuario where email_usuario='$e' and senha_usuario='$s'";
-
-/*6-conferendo tudo que foi inserido e colocando em uma variavel*/
-$resultado = mysqli_query($con, $comandoSql2);
-
-/*7-passando os dados inseridos para a secao*/
-if($dados=mysqli_fetch_assoc($resultado)){
-
-    session_start();
-
-    $_SESSION["id"]=$dados["id_usuario"];
-    $_SESSION["pn"]=$dados["primeironome_usuario"];
-    $_SESSION["un"]=$dados["ultimonome_usuario"];
-    $_SESSION["e"]=$dados["email_usuario"];
-    $_SESSION["cpf"]=$dados["cpf_usuario"];
-    $_SESSION["n"]=$dados["nascimento_usuario"];
-    $_SESSION["t"]=$dados["telefone_usuario"];
-    $_SESSION["s"]=$dados["senha_usuario"];
-    $_SESSION["tipo"]=$dados["tipo"];
-
-    //include "teste.php";
-    //var_dump($_SESSION);
-    //var_dump($bd);
-    //var_dump($pn, $un, $e, $cpf, $n, $t, $s);
-    //var_dump($resultado);
-    //exit;
-    
-    //echo '<script>f_mostraDeu();</script>';
-
-    header("Location: ../menu.php");
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirecionar('../CriarConta.php');
 }
-}else { echo "As senhas não são iguais"; }
+
+$pn = trim($_POST['PrimeiroNome'] ?? '');
+$un = trim($_POST['UltimoNome'] ?? '');
+$email = trim($_POST['email'] ?? '');
+$senha = $_POST['senha'] ?? '';
+$confirmacao = $_POST['senhac'] ?? '';
+
+// Mantém o que foi digitado se precisar voltar ao formulário
+$_SESSION['cadastro'] = ['pn' => $pn, 'un' => $un, 'email' => $email];
+
+$erro = null;
+if ($pn === '' || $un === '' || $email === '' || $senha === '') {
+    $erro = 'Preencha todos os campos.';
+} elseif (mb_strlen($pn) > 45 || mb_strlen($un) > 45) {
+    $erro = 'Nome e sobrenome podem ter no máximo 45 caracteres.';
+} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 60) {
+    $erro = 'Informe um e-mail válido.';
+} elseif (strlen($senha) < 6) {
+    $erro = 'A senha precisa ter pelo menos 6 caracteres.';
+} elseif ($senha !== $confirmacao) {
+    $erro = 'As senhas não são iguais.';
+} elseif (empty($_POST['termos'])) {
+    $erro = 'É preciso aceitar os termos de uso.';
+} elseif (buscarUsuarioPorEmail($con, $email)) {
+    $erro = 'Já existe uma conta com esse e-mail.';
+}
+
+if ($erro) {
+    avisar('danger', $erro);
+    redirecionar('../CriarConta.php');
+}
+
+$hash = password_hash($senha, PASSWORD_BCRYPT);
+$stmt = mysqli_prepare($con, 'INSERT INTO tb_usuario (primeironome_usuario, ultimonome_usuario, email_usuario, senha_usuario) VALUES (?, ?, ?, ?)');
+mysqli_stmt_bind_param($stmt, 'ssss', $pn, $un, $email, $hash);
+mysqli_stmt_execute($stmt);
+
+unset($_SESSION['cadastro']);
+iniciarSessao(buscarUsuarioPorId($con, mysqli_insert_id($con)));
+avisar('success', 'Conta criada! Bem-vindo(a) ao Teen Invest.');
+redirecionar('../menu.php');

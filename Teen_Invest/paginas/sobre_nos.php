@@ -1,207 +1,79 @@
+<?php
+require __DIR__ . '/View/base.php';
+
+$equipe = [
+    [
+        'nome' => 'Guilherme Talhari Zanetti',
+        'foto' => 'Zanetti.jpg',
+        'cidade' => 'Nova Aliança-SP',
+        'participacao' => 'Back-end, DER e MER.',
+        'instagram' => 'https://www.instagram.com/oficial_zanetti/',
+        'github' => 'https://github.com/Zanetti-Creator',
+    ],
+    [
+        'nome' => 'Lucas Mendes Campagna',
+        'foto' => 'mendes.jpg',
+        'cidade' => 'Palestina-SP',
+        'participacao' => 'Front-end das telas, documentação e validações.',
+        'instagram' => 'https://www.instagram.com/lucascampagna/',
+        'github' => 'https://github.com/M4lakoi',
+    ],
+    [
+        'nome' => 'Lucas Rodrigues Vacari',
+        'foto' => 'vacari.jfif',
+        'cidade' => 'Mirassol-SP',
+        'participacao' => 'Back-end do projeto, documentação e banco de dados.',
+        'instagram' => 'https://www.instagram.com/lucas_vacarii/',
+        'github' => 'https://github.com/BrookSK',
+    ],
+];
+
+$titulo = 'Sobre nós';
+?>
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-BR" data-bs-theme="light">
 
 <head>
-
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="">
-  <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
-  <meta name="generator" content="Hugo 0.88.1">
-
-  <title>Sobre Nós</title>
-
-  <link rel="icon" href="../Img/icones/favicon_io/favicon.ico">
-
-  <link rel="canonical" href="https://getbootstrap.com/docs/5.1/examples/offcanvas-navbar/">
-
-  <!-- Bootstrap core CSS -->
-  <link href="../css/bootstrap.min.css" rel="stylesheet">
-  <link href="../css/sobre_nos.css" rel="stylesheet">
-  <style>
-    .bd-placeholder-img {
-      font-size: 1.125rem;
-      text-anchor: middle;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      user-select: none;
-    }
-
-    @media (min-width: 768px) {
-      .bd-placeholder-img-lg {
-        font-size: 3.5rem;
-      }
-    }
-  </style>
-
-  <!-- Bootstrap core CSS -->
-  <link href="../css/bootstrap.min.css" rel="stylesheet">
-  <link href="../css/style.css" rel="stylesheet">
-  <link href="../css/testeMenu.css" rel="stylesheet">
-  <link href="../css/cursos.css" rel="stylesheet">
-
-  <!-- Vendor CSS Files -->
-  <link href="../vendor/aos/aos.css" rel="stylesheet">
-  <link href="../vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="../vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-  <link href="../vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-  <link href="../vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-  <link href="../vendor/remixicon/remixicon.css" rel="stylesheet">
-  <link href="../vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
-  <link href="../css/style.css" rel="stylesheet">
-
-  <!-- Custom styles for this template -->
-  <link href="offcanvas.css" rel="stylesheet">
+  <?php include __DIR__ . '/View/head.php'; ?>
 </head>
 
 <body>
+  <?php include __DIR__ . '/View/app_header.php'; ?>
 
-  <header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
-    <a class="navbar-brand" href="menu.php">
-      <img src="../Img/Logo/teste2.png" width="43px" height="23%" alt="Logo do Site">&nbsp &nbsp
-      <strong>Teen Invest</strong>
-    </a>
-
-    <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <ul class="navbar-nav px-5">
-      <li class="nav-item text-nowrap">
-        <a class="nav-link" href="">
-          <i class="fa-solid fa-arrow-right-from-bracket"></i>
-
-        </a>
-      </li>
-    </ul>
-  </header>
-
-  <main class="container">
-    <div class="my-3 p-3 bg-body rounded shadow-sm">
-
-      <h6 class="border-bottom pb-2 mb-0 sociais">
-        <img src="../Img/Criadores/user.jpg" width="32" height="32">
-        Sobre nós
-      </h6>
-
-      <div class="d-flex text-muted pt-3">
-
-        <img src="../Img/Criadores/Zanetti.jpg" width="200" height="200">
-
-        <p class="pb-3 mb-0 small lh-sm border-bottom">
-          <strong class="d-block text-gray-dark">
-            Guilherme Talhari Zanetti
-          </strong>
-          Aluno do 3º de Desenvolvimento de Sistemas.<br>
-          Nome: Guilherme Talhari Zanetti.<br>
-          Idade: 19 anos.<br>
-          Cidade: Nova Aliança-SP.<br>
-          Profissão: Operador de ponte e guindaste.<br>
-          Participação:Beck-end der e mer.
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1 class="fs-4xl">Sobre nós</h1>
+        <p class="fs-lg">
+          O Teen Invest foi criado como Trabalho de Conclusão de Curso do 3º ano de Desenvolvimento de Sistemas
+          da Etec Philadelpho Gouvêa Netto, para ajudar jovens a cuidar melhor do próprio dinheiro.
         </p>
       </div>
+    </section>
 
-      <div class="d-flex text-muted pt-3">
-
-        <img src="../Img/Criadores/mendes.jpg" width="200" height="200">
-
-        <p class="pb-3 mb-0 small lh-sm border-bottom">
-          <strong class="d-block text-gray-dark">
-            Lucas Mendes Campagna
-          </strong>
-          Aluno do 3º de Desenvolvimento de Sistemas.<br>
-          Nome: Lucas Mendes Campagna.<br>
-          Idade: 20.<br>
-          Cidade: Palestina-SP.<br>
-          Profissão: Estudante. <br>
-          Participação: frontend das telas, a documentação e as validações.
-        </p>
-      </div>
-
-      <div class="d-flex text-muted pt-3">
-
-        <img src="../Img/Criadores/vacari.jfif" width="200" height="200">
-
-        <p class="pb-3 mb-0 small lh-sm border-bottom">
-          <strong class="d-block text-gray-dark">
-            Lucas Rodrigues Vacari
-          </strong>
-          Aluno do 3º de Desenvolvimento de Sistemas.<br>
-          Nome: Lucas Rodrigues Vacari.<br>
-          Idade: 16.<br>
-          Cidade: Mirassol-SP.<br>
-          Profissão: Estudante.<br>
-          Participação: back-end do projeto todo,documentação e banco de dados.
-        </p>
-      </div>
-    </div>
-
-    <div class="my-3 p-3 bg-body rounded shadow-sm">
-
-      <h6 class="border-bottom pb-2 mb-0 sociais">
-        <img src="../Img/Criadores/marketing.png" width="32" height="32">
-        Redes sociais
-      </h6>
-
-      <div class="d-flex text-muted pt-3">
-
-        <img src="../Img/Criadores/social-media.png" width="32" height="32">
-
-        <div class="pb-3 mb-0 small lh-sm border-bottom w-100">
-
-          <div class="d-flex justify-content-between">
-
-            <strong class="text-gray-dark">Guilherme Talhari Zanetti</strong>
-
-            <a href="https://www.instagram.com/oficial_zanetti/">
-              <button type="button" class="btn btn-outline-primary">Seguir</button>
-            </a>
-
+    <div class="container py-12">
+      <div class="row row-cols-1 md:row-cols-3 g-7">
+        <?php foreach ($equipe as $p): ?>
+          <div class="col">
+            <article class="card card-hover h-100 shadow-sm text-center">
+              <div class="card-body align-items-center">
+                <img src="../Img/Criadores/<?= e($p['foto']) ?>" class="rounded-circle membro-foto" width="160" height="160" alt="Foto de <?= e($p['nome']) ?>">
+                <h2 class="fs-lg fw-semibold mb-0"><?= e($p['nome']) ?></h2>
+                <p class="small fg-2 mb-0">Aluno do 3º ano de Desenvolvimento de Sistemas · <?= e($p['cidade']) ?></p>
+                <p class="mb-0"><?= e($p['participacao']) ?></p>
+              </div>
+              <div class="card-footer d-flex justify-content-center gap-3">
+                <a class="btn btn-sm btn-outline theme-primary" href="<?= e($p['instagram']) ?>" target="_blank" rel="noopener"><i class="bi bi-instagram"></i> Instagram</a>
+                <a class="btn btn-sm btn-outline theme-secondary" href="<?= e($p['github']) ?>" target="_blank" rel="noopener"><i class="bi bi-github"></i> GitHub</a>
+              </div>
+            </article>
           </div>
-        </div>
-      </div>
-
-      <div class="d-flex text-muted pt-3">
-
-        <img src="../Img/Criadores/social-media.png" width="32" height="32">
-
-        <div class="pb-3 mb-0 small lh-sm border-bottom w-100">
-
-          <div class="d-flex justify-content-between">
-
-            <strong class="text-gray-dark">Lucas Mendes Campagna</strong>
-
-            <a href="https://www.instagram.com/lucascampagna/">
-              <button type="button" class="btn btn-outline-primary">Seguir</button>
-            </a>
-
-          </div>
-        </div>
-      </div>
-
-      <div class="d-flex text-muted pt-3">
-        <img src="../Img/Criadores/social-media.png" width="32" height="32">
-
-        <div class="pb-3 mb-0 small lh-sm border-bottom w-100">
-
-          <div class="d-flex justify-content-between">
-
-            <strong class="text-gray-dark">Lucas Rodrigues Vacari</strong>
-
-            <a href="https://www.instagram.com/lucas_vacarii/">
-              <button type="button" class="btn btn-outline-primary">Seguir</button>
-            </a>
-
-          </div>
-        </div>
+        <?php endforeach; ?>
       </div>
     </div>
   </main>
 
-  <?php include "./View/template.php"; ?>
-
-  <script src="../assets/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="offcanvas.js"></script>
+  <?php include __DIR__ . '/View/template.php'; ?>
 </body>
 
 </html>

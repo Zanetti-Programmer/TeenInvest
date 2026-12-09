@@ -1,204 +1,162 @@
-﻿<!DOCTYPE html>
-<html lang="pt-br">
-
 <?php
-    session_start();
-?>
+require __DIR__ . '/View/base.php';
+require_once __DIR__ . '/../bd/conexao.php';
 
-<script language="javascript" type="text/javascript">
-    function validaExcluir() {
-      resp = window.confirm("Deseja realmente excluir a notícia ?");
+// Notícias cadastradas pela equipe (banco de dados)
+$resultado = mysqli_query($con, 'SELECT * FROM tb_noticias ORDER BY id_noticias DESC');
+$noticiasBanco = mysqli_fetch_all($resultado, MYSQLI_ASSOC);
 
-      if(resp==true){
-        window.location.href = "validacoes/excluiNoticias.php?id={<?php $_SESSION["id_noticias"] ?>}";
-      }
+/**
+ * Busca notícias na NewsAPI, guardando a resposta em cache por 30 minutos
+ * (o plano gratuito permite poucas requisições por dia).
+ */
+function buscarNoticiasApi($termo)
+{
+    $cache = sys_get_temp_dir() . '/teeninvest_noticias_' . md5($termo) . '.json';
+    if (is_file($cache) && filemtime($cache) > time() - 1800) {
+        return json_decode(file_get_contents($cache));
     }
-</script>
+    $url = 'https://newsapi.org/v2/everything?' . http_build_query([
+        'q' => $termo,
+        'language' => 'pt',
+        'from' => date('Y-m-d', strtotime('-25 days')),
+        'sortBy' => 'publishedAt',
+        'pageSize' => 30,
+        'apiKey' => '718ce93b25e0449a9d8abb0fd93d2e77',
+    ]);
+    $ctx = stream_context_create(['http' => [
+        'header' => "User-Agent: TeenInvest/1.0\r\n",
+        'timeout' => 10,
+        'ignore_errors' => true,
+    ]]);
+    $resposta = @file_get_contents($url, false, $ctx);
+    $dados = $resposta ? json_decode($resposta) : null;
+    if (($dados->status ?? '') === 'ok') {
+        @file_put_contents($cache, $resposta);
+        return $dados;
+    }
+    // Falhou: usa o cache antigo, se existir
+    return is_file($cache) ? json_decode(file_get_contents($cache)) : null;
+}
+
+$api = buscarNoticiasApi('bitcoin OR investimentos OR "educação financeira"');
+$noticiasApi = array_filter($api->articles ?? [], function ($n) {
+    return !empty($n->urlToImage) && !empty($n->title) && $n->title !== '[Removed]';
+});
+
+$titulo = 'Notícias';
+?>
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
 
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notícias</title>
-    <link rel="icon" href="../Img/icones/favicon_io/favicon.ico">
-    
-    <!-- Bootstrap core CSS -->
-    <link href="../css/bootstrap.min.css" rel="stylesheet">
-    <link href="../../css/testeMenu.css" rel="stylesheet">
-    
-    <link href="../css/bootstrap.css" rel="stylesheet" />
-    <script src="../js/bootstrap.js"></script>
-    <link href="../css/noticias.css" rel="stylesheet" />
-    
-    <!-- Template Main CSS File -->
-    <link href="../css/style.css" rel="stylesheet">
-
-    <!-- Vendor CSS Files -->
-    <link href="../vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+    <?php include __DIR__ . '/View/head.php'; ?>
 </head>
 
 <body>
+    <?php include __DIR__ . '/View/app_header.php'; ?>
 
-    <!-- https://newsapi.org/s/google-news-api -->
-
-    <?php
-    //$url = 'https://newsapi.org/v2/top-headlines?sources=google-news-br&apiKey=718ce93b25e0449a9d8abb0fd93d2e77';
-    $urlBTC = 'https://newsapi.org/v2/everything?q=bitcoin&from=2022-05-12&sortBy=publishedAt&apiKey=718ce93b25e0449a9d8abb0fd93d2e77';
-    //$response = file_get_contents($url);
-    $responseBTC = file_get_contents($urlBTC);
-    //$NewsData = json_decode($response);
-    $NewsDataBTC = json_decode($responseBTC);
-
-    ?>
-    <div class="jumbotron">
-        <h1>Principais Notícias do dia a dia</h1>
-    </div>
-
-    <!-- 
-    <div class="container-fluid">
-        <?php
-        //foreach ($NewsData->articles as $News) {
-        ?>
-           <div class="row NewsGrid">
-                <div class="col-md-3">
-                    <img src="<?php //echo $News->urlToImage 
-                                ?>" alt="News Thumbnail" class="rounded">
-                </div>
-                <div class="col-md-9">
-                    <h2><?php //echo $News->title 
-                        ?></h2>
-                    <h5><?php //echo $News->description 
-                        ?></h5>
-                    <p><?php //echo $News->content 
-                        ?></p>
-                    <h6><?php //echo $News->author 
-                        ?></h6>
-                    <h6><?php //echo $News->publishedAt 
-                        ?></h6>
-                    <?php
-                    //echo "<a href=$News->url> Ler Mais... </a>";
-                    ?>
-                </div>
+    <main>
+        <section class="page-hero">
+            <div class="container">
+                <h1 class="fs-4xl">Notícias</h1>
+                <p class="fs-lg">As principais notícias do mercado financeiro, atualizadas todos os dias.</p>
             </div>
-        <?php
-        //}
-        ?>
-    </div>
--->
+        </section>
 
-    <?php
-
-    if ($_SESSION["tipo"] == "admin") {
-    ?>
-        <div>
-            <div class="text-center">
-                <h3>Cadastrar Notícia</h3>
-            </div>
-
-            <form class="container-fluid" name="cadastraNoticia" action="validacoes/cadastraNoticia.php" method="POST" enctype="multipart/form-data">
-
-                <div class="form mt-3">
-                    <div>
-                        <input type="text" placeholder="Título da Notícia" class="form-control" name="titulo" required="required"><br>
-                        <textarea type="text" placeholder="Descrição da Notícia" class="form-control" name="descricao" required="required" rows="5"></textarea>
-                    </div><br>
-                    <div>
-                        <input type="text" class="form-control" placeholder="Autor da Notícia" name="autor" required="required">
-                    </div><br>
-                    <div>
-                        <input type="text" class="form-control" placeholder="Link da Publicação" name="link" required="required">
-                    </div><br>
-                    <div>
-                        <label for="imagem">Imagem:</label>
-                        <input type="file" name="imagem" />
-                    </div>
-                    <div class="mt-4 proceed">
-                        <button class="btn btn-outline-primary btnGraf" name="cadastrar" value="cadastrar">
-                            <div class="text-right">
-                                <span>
-                                    Cadastrar Notícia
-                                </span>
+        <div class="container py-12">
+      <?php include __DIR__ . "/View/aviso.php"; ?>
+            <?php if ($admin): ?>
+                <details class="card shadow-sm mb-12">
+                    <summary class="card-header fw-semibold d-flex flex-row align-items-center gap-3" style="cursor: pointer">
+                        <i class="bi bi-plus-circle"></i> Cadastrar notícia
+                    </summary>
+                    <div class="card-body">
+                        <form name="cadastraNoticia" action="validacoes/cadastraNoticia.php" method="POST" enctype="multipart/form-data" class="row g-5">
+                            <div class="md:col-8">
+                                <label class="form-label" for="titulo">Título</label>
+                                <input type="text" id="titulo" class="form-control" name="titulo" maxlength="100" required>
                             </div>
-                        </button>
+                            <div class="md:col-4">
+                                <label class="form-label" for="autor">Autor</label>
+                                <input type="text" id="autor" class="form-control" name="autor" maxlength="100" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="descricao">Descrição</label>
+                                <textarea id="descricao" class="form-control" name="descricao" maxlength="255" required rows="3"></textarea>
+                            </div>
+                            <div class="md:col-8">
+                                <label class="form-label" for="link">Link da publicação</label>
+                                <input type="url" id="link" class="form-control" name="link" placeholder="https://..." required>
+                            </div>
+                            <div class="md:col-4">
+                                <label class="form-label" for="imagem">Imagem</label>
+                                <input type="file" id="imagem" class="form-control" name="imagem" accept="image/*">
+                            </div>
+                            <div class="col-12">
+                                <button class="btn btn-solid theme-primary" name="cadastrar" value="cadastrar">Cadastrar notícia</button>
+                            </div>
+                        </form>
                     </div>
-            </form>
+                </details>
+            <?php endif; ?>
+
+            <?php if ($noticiasBanco): ?>
+                <h2 class="fs-2xl fw-semibold mb-7">Destaques da equipe</h2>
+                <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 g-7 mb-12">
+                    <?php foreach ($noticiasBanco as $n): ?>
+                        <div class="col">
+                            <article class="card card-hover h-100 shadow-sm">
+                                <img src="../Img/noticias/<?= e($n['img_noticias']) ?>" class="card-img-top noticia-img" alt="">
+                                <div class="card-body">
+                                    <h3 class="fs-lg fw-semibold mb-0"><?= e($n['titulo_noticias']) ?></h3>
+                                    <p class="small fg-2 mb-0"><?= e($n['descricao_noticias']) ?></p>
+                                    <p class="small fg-3 mb-0"><?= e($n['autor_noticias']) ?></p>
+                                </div>
+                                <div class="card-footer d-flex gap-3">
+                                    <a class="btn btn-sm btn-solid theme-primary" href="<?= e($n['link_noticias']) ?>" target="_blank" rel="noopener">Ler mais</a>
+                                    <?php if ($admin): ?>
+                                        <form method="post" action="validacoes/excluiNoticias.php" onsubmit="return confirm('Deseja realmente excluir a notícia?')">
+                      <input type="hidden" name="id" value="<?= (int) $n['id_noticias'] ?>">
+                      <button type="submit" class="btn btn-sm btn-outline theme-danger">Excluir</button>
+                    </form>
+                                    <?php endif; ?>
+                                </div>
+                            </article>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <h2 class="fs-2xl fw-semibold mb-7">Últimas do mercado</h2>
+            <?php if (!$noticiasApi): ?>
+                <p class="fg-2">Não foi possível carregar as notícias agora. Tente novamente mais tarde.</p>
+            <?php endif; ?>
+            <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 g-7">
+                <?php foreach ($noticiasApi as $n):
+                    $data = strtotime($n->publishedAt ?? ''); ?>
+                    <div class="col">
+                        <article class="card card-hover h-100 shadow-sm">
+                            <img src="<?= e($n->urlToImage) ?>" class="card-img-top noticia-img" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+                            <div class="card-body">
+                                <p class="small fg-3 mb-0">
+                                    <?= e($n->source->name ?? '') ?><?= $data ? ' · ' . date('d/m/Y H:i', $data) : '' ?>
+                                </p>
+                                <h3 class="fs-lg fw-semibold mb-0"><?= e($n->title) ?></h3>
+                                <p class="small fg-2 mb-0"><?= e(mb_strimwidth(strip_tags($n->description ?? ''), 0, 220, '…')) ?></p>
+                            </div>
+                            <div class="card-footer">
+                                <a class="btn btn-sm btn-outline theme-primary" href="<?= e($n->url) ?>" target="_blank" rel="noopener">Ler mais <i class="bi bi-box-arrow-up-right"></i></a>
+                            </div>
+                        </article>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <p class="small fg-3 mt-7">Notícias fornecidas por <a href="https://newsapi.org" target="_blank" rel="noopener">NewsAPI</a>.</p>
         </div>
-    <?php
-    }
-    ?>
+    </main>
 
-    <div class="container-fluid">
-        <?php
-
-        /*1- definindo a conexao - local, usuario, senha e banco de dados*/
-        include("../bd/conexao.php");
-
-        /*2-selecionando e pegando os dados que foram inseridos*/
-        $comandoSql2 = "select * from tb_noticias order by id_noticias desc";
-
-        /*3-conferendo tudo que foi inserido e colocando em uma variavel*/
-        $resultado = mysqli_query($con, $comandoSql2);
-
-        while ($dados = mysqli_fetch_assoc($resultado)) {
-            $id = $dados["id_noticias"];
-            $_SESSION["id_noticias"] = $dados["id_noticias"];
-            $titulo = $dados["titulo_noticias"];
-            $descricao = $dados["descricao_noticias"];
-            $autor = $dados["autor_noticias"];
-            $link = $dados["link_noticias"];
-            $img = $dados["img_noticias"];
-
-        ?>
-
-            <div class="row NewsGrid">
-                <div class="col-md-3">
-                <?php echo '<img src="../Img/noticias/'. $dados['img_noticias'] . '" alt="News Thumbnail" class="rounded">'; ?>
-                </div>
-                <div class="col-md-9">
-                    <h2><?php echo $titulo ?></h2>
-                    <h5><?php echo $descricao ?></h5>
-                    <p><?php echo $descricao ?></p>
-                    <h6><?php echo $autor ?></h6>
-                    <?php
-                    echo "<a href=$link> Ler Mais... </a>";
-                    ?>
-                    &nbsp;
-                    <?php
-                    if ($_SESSION["tipo"] == "admin") {
-                        echo "<a type='button' name='excluir' class='btn btn-outline-danger' onclick=validaExcluir()>Excluir notícia</a>";
-                    }
-                    ?>
-                </div>
-            </div>
-        <?php
-        }
-        ?>
-    </div>
-
-    <div class="container-fluid">
-        <?php
-        foreach ($NewsDataBTC->articles as $News) {
-        ?>
-            <div class="row NewsGrid">
-                <div class="col-md-3">
-                    <img src="<?php echo $News->urlToImage ?>" alt="News Thumbnail" class="rounded">
-                </div>
-                <div class="col-md-9">
-                    <h2><?php echo $News->title ?></h2>
-                    <h5><?php echo $News->description ?></h5>
-                    <p><?php echo $News->content ?></p>
-                    <h6><?php echo $News->author ?></h6>
-                    <h6><?php echo $News->publishedAt ?></h6>
-                    <?php
-                    echo "<a href=$News->url> Ler Mais... </a>";
-                    ?>
-                </div>
-            </div>
-        <?php
-        }
-        ?>
-    </div>
-    <?php include "./View/template.php"; ?>
+    <?php include __DIR__ . '/View/template.php'; ?>
 </body>
 
 </html>

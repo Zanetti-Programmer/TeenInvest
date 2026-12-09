@@ -1,177 +1,74 @@
-﻿<!DOCTYPE html>
-<html lang="pt-br">
+<?php
+require __DIR__ . '/../View/base.php';
+
+$grupos = [
+    'Ações' => [
+        ['O que são ações?', 'Ações representam uma fração do capital social de uma empresa. Ao comprar uma ação, o investidor se torna sócio da empresa, ou seja, de um negócio. Passa a correr os riscos desse negócio e participa dos lucros e prejuízos como qualquer empresário.'],
+        ['Como compro ações?', 'Primeiro você abre uma conta em uma corretora de valores (muitas são gratuitas). Depois, pela plataforma ou aplicativo da corretora, escolhe a ação pelo código (por exemplo, PETR4) e envia a ordem de compra. As ações são negociadas na B3, a Bolsa brasileira.'],
+        ['Como ganhar dinheiro com ações?', 'A forma mais segura de conseguir bons retornos investindo em ações é comprar papéis de empresas bem geridas, que apresentem lucros sólidos e crescentes, e não ter pressa de vendê-los. O investidor deve analisar os fundamentos das empresas e não se preocupar com as oscilações de curto prazo.'],
+    ],
+    'Primeiros passos' => [
+        ['Menor de idade pode investir?', 'Pode. No Brasil, menores de 18 anos podem ter conta em corretora com a autorização e o acompanhamento de um responsável legal, que assina a abertura da conta.'],
+        ['Quanto dinheiro preciso para começar?', 'Pouco. Há títulos do Tesouro Direto a partir de cerca de R$ 30 e CDBs a partir de R$ 1 em várias instituições. O mais importante é começar com um dinheiro que você não vai precisar no curto prazo.'],
+        ['O que é renda fixa e renda variável?', 'Na renda fixa (Tesouro Direto, CDB, LCI) você sabe ou consegue estimar quanto vai receber. Na renda variável (ações, fundos imobiliários, criptomoedas) o retorno muda conforme o mercado: pode render mais, mas também pode dar prejuízo.'],
+    ],
+];
+
+$titulo = 'Perguntas frequentes';
+?>
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+
 <head>
-
-  <!-- Basic Page Needs
-  ================================================== -->
-  <meta charset="utf-8">
-  <title>Teen Invest | Perguntas Frequentes</title>
-
-  <!-- Favicon -->
-  <link rel="icon" href="../../Img/icones/favicon_io/favicon.ico">
-  
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
-  
-  <!-- PLUGINS CSS STYLE -->
-  <link rel="stylesheet" href="../../css/bootstrap.min.css">
-  <link rel="stylesheet" href="../../css/themify-icons.css">
-  <link rel="stylesheet" href="../../css/slick.css">
-  <link rel="stylesheet" href="../../css/slick-theme.css">
-  <link rel="stylesheet" href="../../css/jquery.fancybox.min.css">
-  <link rel="stylesheet" href="../../css/aos.css">
-  <link href="../../vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-  <link href="../../vendor/remixicon/remixicon.css" rel="stylesheet">
-  <link href="../../vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-
-  <!-- CUSTOM CSS -->
-  <link href="../../css/style1.css" rel="stylesheet">
-
-  <!-- CUSTOM CSS -->
-  <link href="../../css/style.css" rel="stylesheet">
-
+    <?php include __DIR__ . '/../View/head.php'; ?>
 </head>
 
-<body class="body-wrapper" data-spy="scroll" data-target=".privacy-nav">
+<body>
+    <?php include __DIR__ . '/../View/app_header.php'; ?>
 
-<!-- ======= Header ======= -->
-<header id="header" class="d-flex align-items-center">
-    <div class="container">
-      <div class="header-container d-flex align-items-center justify-content-between">
-        <div class="logo">
-          <h1 class="text-light"><a href="index.php"><span>Teen Invest</span></a></h1>
-          <!-- Uncomment below if you prefer to use an image logo -->
-           <!--<a href="index.php"><img src="" alt="" class="img-fluid"></a>-->
+    <main>
+        <section class="page-hero">
+            <div class="container">
+                <h1 class="fs-4xl">Perguntas frequentes</h1>
+                <p class="fs-lg">Respostas rápidas para quem está começando a investir.</p>
+            </div>
+        </section>
+
+        <div class="container py-12">
+            <div class="row justify-content-center">
+                <div class="lg:col-8 vstack gap-12">
+                    <?php foreach ($grupos as $grupo => $perguntas): ?>
+                        <section>
+                            <h2 class="fs-2xl fw-semibold mb-5"><?= e($grupo) ?></h2>
+                            <div class="accordion accordion-gap">
+                                <?php foreach ($perguntas as $i => [$pergunta, $resposta]): ?>
+                                    <details class="accordion-item" name="faq-<?= e($grupo) ?>" <?= $i === 0 ? 'open' : '' ?>>
+                                        <summary class="accordion-header">
+                                            <?= e($pergunta) ?>
+                                            <svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 5 6 6 6-6" /></svg>
+                                        </summary>
+                                        <div class="accordion-body"><?= e($resposta) ?></div>
+                                    </details>
+                                <?php endforeach; ?>
+                            </div>
+                        </section>
+                    <?php endforeach; ?>
+
+                    <div class="card shadow-sm">
+                        <div class="card-body flex-row align-items-center justify-content-between gap-5 flex-wrap">
+                            <div>
+                                <h2 class="fs-lg fw-semibold mb-0">Não encontrou sua dúvida?</h2>
+                                <p class="fg-2 mb-0">Mande uma mensagem para a nossa equipe.</p>
+                            </div>
+                            <a href="../suporte.php" class="btn btn-solid theme-primary">Falar com o suporte</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+    </main>
 
-        <nav id="navbar" class="navbar">
-          <ul>
-            <li><a class="nav-link scrollto active" href="../../index.php">Home</a></li>
-            <li><a class="nav-link scrollto" href="../../index.php#about">Sobre</a></li>
-            <li><a class="nav-link scrollto" href="../../index.php#services">Serviços</a></li>
-            
-            <li><a class="nav-link scrollto" href="../../index.php#team">desenvolvedores</a></li>
-            
-            <li><a class="nav-link scrollto" href="../../paginas/Login">Login</a></li>
-            <li><a class="getstarted scrollto" href="../../paginas/CriarConta.php">Cadastrar-se</a></li>
-          </ul>
-          <i class="bi bi-list mobile-nav-toggle"></i>
-        </nav><!-- .navbar -->
-
-      </div><!-- End Header Container -->
-    </div>
-  </header><!-- End Header -->
-
-<!--================================
-=            Page Title            =
-=================================-->
-
-<section class="section page-title">
-	<div class="container">
-		<div class="row">
-			<div class="col-sm-8 m-auto">
-				<!-- Page Title -->
-				<h1>Principais perguntas e respostas para quem está começando em ações</h1>
-				<!-- Page Description -->
-				<p>Separamos abaixo algumas perguntas e respostas que te ajudarão a entender melhor o mundo das ações.</p>
-			</div>
-		</div>
-	</div>
-</section>
-
-<!--====  End of Page Title  ====-->
-
-
-<!--=================================
-=            FAQ Section            =
-==================================-->
-<section class="faq section pt-0">
-	<div class="container">
-		<div class="row">
-			<div class="col-lg-10 m-auto">
-				<div class="block shadow">
-					<!-- Getting Started -->
-					<div class="faq-item">
-						<!-- Title -->
-						<div class="faq-item-title">
-							<h2>
-								Dúvidas sobre ações?
-							</h2>
-						</div>
-						<!-- Get Started Accordion -->
-						<div id="gstAccordion" data-children=".item">
-						  <!-- Accordion Item 01 -->
-						  <div class="item">
-						  	<div class="item-link">
-							    <a data-toggle="collapse" data-parent="#gstAccordion" href="#gstAccordion1">
-							      O que são ações?
-							    </a>
-						  	</div>
-						    <div id="gstAccordion1" class="collapse show accordion-block">
-						      <p>
-                                Ações representam uma fração do capital social de uma empresa. Ao comprar uma ação o investidor se torna sócio da empresa, ou seja, de um negócio. Passa a correr os riscos deste negócio bem como participa dos lucros e prejuízos como qualquer empresário.
-						      </p>
-						    </div>
-						  </div>
-                          <!-- Accordion Item 02 -->
-						  <div class="item">
-						  	<div class="item-link">
-							    <a data-toggle="collapse" data-parent="#accountAccordion" href="#accountAccordion1">
-							      Como compro ações?
-							    </a>
-						  	</div>
-						    <div id="accountAccordion1" class="collapse accordion-block">
-						      <p>
-                                Comprar uma ação na XP é muito simples. O primeiro passo é você abrir gratuitamente uma conta clicando aqui . Feito isso, basta escolher uma de nossas plataformas de negociação, nas quais você terá acesso a todas as ações negociadas no Brasil, podendo comprá-las e vendê-las de forma muito simples.
-						      </p>
-						    </div>
-						  </div>
-                          <!-- Accordion Item 03 -->
-						  <div class="item">
-						  	<div class="item-link">
-							    <a data-toggle="collapse" data-parent="#plAccordion" href="#plAccordion1">
-							      Como ganhar dinheiro com ações?
-							    </a>
-						  	</div>
-						    <div id="plAccordion1" class="collapse accordion-block">
-						      <p>
-                              A forma mais segura de conseguir bons retornos investindo em ações é comprar papéis de empresas bem geridas, que apresentem lucros sólidos e crescentes, e não ter pressa de vendê-las. O investidor deve buscar critérios de avaliação de empresas para analisar seus fundamentos e não se preocupar com as oscilações.
-						      </p>
-						    </div>
-						  </div>
-						</div>
-					</div>
-					<!-- Getting Started Accordion -->
-				</div>
-			</div>
-		</div>
-	</div>
-</section>
-<!--====  End of FAQ Section  ====-->
-
-<!--============================
-=            Footer            =
-=============================-->
-
-  <?php include "../View/template.php"; ?>
-
-    <!-- To Top -->
-    <div class="scroll-top-to">
-    <i class="bi bi-arrow-up-short"></i>
-  </div>
-  
-  <!-- JAVASCRIPTS -->
-  <script src="../../js/jquery.min.js"></script>
-  <script src="../../js/bootstrap.min.js"></script>
-  <script src="../../js/slick.min.js"></script>
-  <script src="../../js/jquery.fancybox.min.js"></script>
-  <script src="../../js/jquery.syotimer.min.js"></script>
-  <script src="../../js/aos.js"></script>
-  <!-- google map -->
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAgeuuDfRlweIs7D6uo4wdIHVvJ0LonQ6g"></script>
-  <script src="../../js/gmap.js"></script>
-  
-  <script src="../../js/script.js"></script>
+    <?php include __DIR__ . '/../View/template.php'; ?>
 </body>
 
 </html>
