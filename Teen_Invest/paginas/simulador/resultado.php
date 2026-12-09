@@ -306,7 +306,7 @@ $titulo = 'Resultado do simulador';
 
     <script type="application/json" id="dadosGrafico"><?= json_encode(['series' => $p['series']]) ?></script>
     <?php include __DIR__ . '/../View/template.php'; ?>
-    <script src="<?= $R ?>js/simulador-grafico.js" defer></script>
+    <script src="<?= asset('js/simulador-grafico.js') ?>" defer></script>
 </body>
 
 </html>

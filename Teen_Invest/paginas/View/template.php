@@ -69,4 +69,4 @@ if (!isset($R)) {
     </a>
 
     <script type="module" src="<?= $R ?>vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="<?= $R ?>js/app.js" defer></script>
+    <script src="<?= asset('js/app.js') ?>" defer></script>

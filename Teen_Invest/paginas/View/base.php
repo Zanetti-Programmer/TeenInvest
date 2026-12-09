@@ -38,3 +38,11 @@ function ancora($texto)
     ]);
     return trim(preg_replace('/[^a-z0-9]+/', '-', $texto), '-');
 }
+
+/** Caminho de um arquivo do site com a versão (data de alteração), para o navegador não usar cópia antiga. */
+function asset($caminho)
+{
+    global $R;
+    $arquivo = __DIR__ . '/../../' . $caminho;
+    return $R . $caminho . (is_file($arquivo) ? '?v=' . filemtime($arquivo) : '');
+}

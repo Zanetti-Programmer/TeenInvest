@@ -5,13 +5,18 @@ if (!isset($R)) { http_response_code(404); exit; }
 $tiAtual = basename($_SERVER['SCRIPT_NAME']);
 $tiDir = basename(dirname($_SERVER['SCRIPT_NAME']));
 $tiLinks = [
-    ['menu.php', 'bi-house', 'Início'],
+    // "Início": área do aluno para quem está logado; página inicial para visitantes
+    [$logado ? 'menu.php' : '../index.php', 'bi-house', 'Início'],
     ['Cursos.php', 'bi-journal-bookmark', 'Cursos'],
     ['informações.php', 'bi-info-circle', 'Informações'],
     ['noticias.php', 'bi-newspaper', 'Notícias'],
     ['simulador/simulador.php', 'bi-graph-up-arrow', 'Simulador'],
 ];
 $tiAtivo = function ($href) use ($tiAtual, $tiDir) {
+    global $R;
+    if ($href === '../index.php') {
+        return $R === '' && $tiAtual === 'index.php';
+    }
     return $href === $tiAtual || ($tiDir === 'simulador' && str_starts_with($href, 'simulador/'));
 };
 ?>

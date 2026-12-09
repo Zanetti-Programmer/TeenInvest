@@ -13,6 +13,16 @@ if (!$form && isset($ultima['respostas'])) {
         'anos' => $ultima['anos'],
     ];
 }
+// Valores vindos da calculadora da página inicial (?aporte=100&anos=10) têm prioridade
+if (isset($_GET['aporte']) || isset($_GET['anos'])) {
+    $form = $form ?? [];
+    if (is_numeric($_GET['aporte'] ?? null) && $_GET['aporte'] >= 0 && $_GET['aporte'] <= SIM_LIMITE_APORTE) {
+        $form['aporte_mensal'] = number_format((float) $_GET['aporte'], 2, ',', '.');
+    }
+    if (ctype_digit((string) ($_GET['anos'] ?? ''))) {
+        $form['anos'] = (int) $_GET['anos'];
+    }
+}
 $form = ($form ?? []) + ['valor_inicial' => '', 'aporte_mensal' => '', 'anos' => 5];
 $anos = max(SIM_ANOS_MIN, min(SIM_ANOS_MAX, (int) $form['anos']));
 

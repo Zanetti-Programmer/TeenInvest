@@ -21,4 +21,4 @@ if (!isset($R)) { http_response_code(404); exit; }
     <link href="<?= $R ?>vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= $R ?>vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
     <link href="<?= $R ?>vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-    <link href="<?= $R ?>css/app.css" rel="stylesheet">
+    <link href="<?= asset('css/app.css') ?>" rel="stylesheet">

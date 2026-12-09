@@ -1,32 +1,8 @@
 <?php
 require __DIR__ . '/View/base.php';
 
-$equipe = [
-    [
-        'nome' => 'Guilherme Talhari Zanetti',
-        'foto' => 'Zanetti.jpg',
-        'cidade' => 'Nova Aliança-SP',
-        'participacao' => 'Back-end, DER e MER.',
-        'instagram' => 'https://www.instagram.com/oficial_zanetti/',
-        'github' => 'https://github.com/Zanetti-Creator',
-    ],
-    [
-        'nome' => 'Lucas Mendes Campagna',
-        'foto' => 'mendes.jpg',
-        'cidade' => 'Palestina-SP',
-        'participacao' => 'Front-end das telas, documentação e validações.',
-        'instagram' => 'https://www.instagram.com/lucascampagna/',
-        'github' => 'https://github.com/M4lakoi',
-    ],
-    [
-        'nome' => 'Lucas Rodrigues Vacari',
-        'foto' => 'vacari.jfif',
-        'cidade' => 'Mirassol-SP',
-        'participacao' => 'Back-end do projeto, documentação e banco de dados.',
-        'instagram' => 'https://www.instagram.com/lucas_vacarii/',
-        'github' => 'https://github.com/BrookSK',
-    ],
-];
+require __DIR__ . '/../bd/conteudo.php';
+$equipe = equipe();
 
 $titulo = 'Sobre nós';
 ?>
