@@ -1,30 +1,27 @@
 <?php
 require __DIR__ . '/View/base.php';
 exigirLogin();
+require_once __DIR__ . '/../bd/conexao.php';
+require __DIR__ . '/../bd/mercado.php';
+require __DIR__ . '/../bd/simulador.php';
+require __DIR__ . '/../bd/cursos.php';
 
-include '../api/hg_finance.php';
-$HGFinance = new HGFinance('d1019797');
-$finance = $HGFinance->get() ?: [];
+$idUsuario = (int) $_SESSION['id'];
+$mercado = mercadoDados();
+$ultima = simHistorico($con, $idUsuario, 1)[0] ?? null;
+$resultado = $ultima ? simMontarResultado($ultima) : null;
+$progresso = cursosProgresso($con, $idUsuario);
 
-$moedas = ['USD', 'EUR', 'GBP', 'ARS', 'CAD', 'AUD', 'JPY', 'CNY', 'BTC'];
-$indices = ['IBOVESPA', 'IFIX', 'NASDAQ', 'DOWJONES', 'NIKKEI'];
+$atalhos = [
+    ['simulador/perguntas.php', 'bi-graph-up-arrow', 'Nova simulação'],
+    ['Cursos.php?meus=quero', 'bi-bookmark-check', 'Minha lista de cursos'],
+    ['informações.php', 'bi-book', 'Tipos de investimento'],
+    ['noticias.php', 'bi-newspaper', 'Notícias do dia'],
+    ['mercado.php', 'bi-currency-bitcoin', 'Bitcoin e cotações'],
+    ['Perfil.php', 'bi-person', 'Meu perfil'],
+];
 
-function numero($valor, $casas = 2)
-{
-    return is_numeric($valor) ? number_format((float) $valor, $casas, ',', '.') : '—';
-}
-
-function variacao($valor)
-{
-    if (!is_numeric($valor)) {
-        return '<span class="fg-3">—</span>';
-    }
-    $classe = $valor > 0 ? 'fg-success' : ($valor < 0 ? 'fg-danger' : 'fg-2');
-    $icone = $valor > 0 ? 'bi-caret-up-fill' : ($valor < 0 ? 'bi-caret-down-fill' : 'bi-dash');
-    return '<span class="' . $classe . ' fw-semibold text-nowrap"><i class="bi ' . $icone . '"></i> ' . numero($valor) . '%</span>';
-}
-
-$titulo = 'Início';
+$titulo = 'Minha área';
 ?>
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="light">
@@ -39,123 +36,108 @@ $titulo = 'Início';
     <main class="container py-7">
         <div class="mb-7">
             <h1 class="fs-3xl fw-semibold mb-1">Olá, <?= e($_SESSION['pn'] ?? 'investidor') ?>!</h1>
-            <p class="fg-2 mb-0">Acompanhe as principais cotações do dia.</p>
+            <p class="fg-2 mb-0">Aqui ficam suas simulações, seus cursos e o resumo do mercado.</p>
         </div>
 
         <?php include __DIR__ . '/View/aviso.php'; ?>
 
-        <section class="card shadow-sm mb-7">
-            <div class="card-header fw-semibold">Gráfico das principais cotações</div>
-            <div class="card-body">
-                <div class="tradingview-widget-container">
-                    <div id="tradingview_92ea6" style="height: 480px"></div>
-                    <div class="small fg-3 mt-3">
-                        <a href="https://br.tradingview.com/symbols/BTCUSD/?exchange=COINBASE" rel="noopener" target="_blank">Bitcoin/USD</a> por TradingView
+        <div class="row g-7 mb-7">
+            <!-- Última simulação -->
+            <section class="lg:col-6">
+                <div class="card shadow-sm h-100 area-card">
+                    <div class="card-header flex-row justify-content-between align-items-center fw-semibold">
+                        <span><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Sua última simulação</span>
+                        <?php if ($ultima): ?><a href="simulador/simulador.php#historico" class="small fw-normal">Ver histórico</a><?php endif; ?>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <div class="row g-7">
-            <section class="lg:col-7">
-                <div class="card shadow-sm h-100">
-                    <div class="card-header fw-semibold">Moedas</div>
-                    <div class="table-responsive">
-                        <table class="table table-striped table-hover mb-0 align-middle">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Ativo</th>
-                                    <th scope="col">Nome</th>
-                                    <th scope="col" class="text-end">Compra (R$)</th>
-                                    <th scope="col" class="text-end">Venda (R$)</th>
-                                    <th scope="col" class="text-end">Variação</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($moedas as $codigo):
-                                    $m = $finance['currencies'][$codigo] ?? []; ?>
-                                    <tr>
-                                        <th scope="row"><?= e($codigo) ?></th>
-                                        <td><?= e($m['name'] ?? '—') ?></td>
-                                        <td class="text-end"><?= numero($m['buy'] ?? null, $codigo === 'BTC' ? 2 : 4) ?></td>
-                                        <td class="text-end"><?= numero($m['sell'] ?? null, $codigo === 'BTC' ? 2 : 4) ?></td>
-                                        <td class="text-end"><?= variacao($m['variation'] ?? null) ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+                    <div class="card-body">
+                        <?php if ($ultima):
+                            $perfil = simPerfis()[$ultima['perfil']]; ?>
+                            <p class="mb-0">
+                                <span class="badge theme-primary"><i class="bi <?= $perfil['icone'] ?>" aria-hidden="true"></i> <?= $perfil['nome'] ?></span>
+                                <span class="small fg-3 ms-2"><?= date('d/m/Y', strtotime($ultima['data'])) ?></span>
+                            </p>
+                            <p class="mb-0 fg-2">
+                                <?php if ($ultima['aporte_mensal'] > 0): ?><?= reais($ultima['aporte_mensal']) ?> por mês<?php else: ?><?= reais($ultima['valor_inicial']) ?><?php endif; ?>
+                                durante <?= $ultima['anos'] ?> <?= $ultima['anos'] > 1 ? 'anos' : 'ano' ?> podem virar
+                            </p>
+                            <p class="mercado-valor fg-primary mb-0"><?= reais($resultado['projecao']['esperado']) ?></p>
+                            <div class="d-flex flex-wrap gap-3 mt-auto">
+                                <a href="simulador/resultado.php?id=<?= $ultima['id'] ?>" class="btn btn-sm btn-solid theme-primary">Ver resultado</a>
+                                <a href="simulador/perguntas.php" class="btn btn-sm btn-outline theme-secondary">Nova simulação</a>
+                            </div>
+                        <?php else: ?>
+                            <p class="fg-2 mb-0">Você ainda não fez nenhuma simulação. Leva 2 minutos: descubra seu perfil de investidor e veja quanto seu dinheiro pode crescer.</p>
+                            <div class="mt-auto">
+                                <a href="simulador/perguntas.php" class="btn btn-sm btn-solid theme-primary">Fazer minha primeira simulação</a>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </section>
 
-            <section class="lg:col-5">
-                <div class="card shadow-sm h-100">
-                    <div class="card-header fw-semibold">Índices</div>
-                    <div class="table-responsive">
-                        <table class="table table-striped table-hover mb-0 align-middle">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Índice</th>
-                                    <th scope="col">Local</th>
-                                    <th scope="col" class="text-end">Pontos</th>
-                                    <th scope="col" class="text-end">Variação</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($indices as $codigo):
-                                    $i = $finance['stocks'][$codigo] ?? []; ?>
-                                    <tr>
-                                        <th scope="row" title="<?= e($i['name'] ?? '') ?>"><?= e($codigo) ?></th>
-                                        <td><?= e($i['location'] ?? '—') ?></td>
-                                        <td class="text-end"><?= numero($i['points'] ?? null) ?></td>
-                                        <td class="text-end"><?= variacao($i['variation'] ?? null) ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+            <!-- Cursos -->
+            <section class="lg:col-6">
+                <div class="card shadow-sm h-100 area-card">
+                    <div class="card-header fw-semibold"><span><i class="bi bi-mortarboard" aria-hidden="true"></i> Seus cursos</span></div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between small">
+                            <span>Você concluiu <strong><?= $progresso['concluido'] ?></strong> de <?= $progresso['total'] ?> cursos</span>
+                            <span class="fg-2"><?= $progresso['quero'] ?> na sua lista</span>
+                        </div>
+                        <div class="progress" role="progressbar" aria-label="Cursos concluídos" aria-valuenow="<?= $progresso['concluido'] ?>" aria-valuemin="0" aria-valuemax="<?= $progresso['total'] ?>">
+                            <div class="progress-bar" style="width: <?= $progresso['total'] ? round($progresso['concluido'] / $progresso['total'] * 100) : 0 ?>%"></div>
+                        </div>
+                        <p class="fg-2 mb-0">
+                            <?php if ($progresso['quero']): ?>
+                                Continue de onde parou: marque "Concluí" quando terminar um curso da sua lista.
+                            <?php elseif ($progresso['concluido']): ?>
+                                Muito bem! Que tal escolher o próximo curso?
+                            <?php else: ?>
+                                Escolha um curso e clique em "Quero fazer" para montar sua lista.
+                            <?php endif; ?>
+                        </p>
+                        <div class="d-flex flex-wrap gap-3 mt-auto">
+                            <?php if ($progresso['quero']): ?>
+                                <a href="Cursos.php?meus=quero" class="btn btn-sm btn-solid theme-primary">Ver minha lista</a>
+                            <?php endif; ?>
+                            <a href="Cursos.php" class="btn btn-sm <?= $progresso['quero'] ? 'btn-outline theme-secondary' : 'btn-solid theme-primary' ?>">Ver cursos</a>
+                        </div>
                     </div>
                 </div>
             </section>
         </div>
-        <p class="small fg-3 mt-5">
-            Dados de <a href="https://hgbrasil.com/status/finance" rel="noopener" target="_blank">HG Finance</a>.
-            <?php if (empty($finance)): ?>
-                <span class="fg-danger">Não foi possível carregar as cotações agora.</span>
+
+        <!-- Mercado -->
+        <section class="mb-7" aria-labelledby="tituloMercado">
+            <div class="d-flex justify-content-between align-items-end gap-3 mb-5">
+                <h2 class="fs-xl fw-semibold mb-0" id="tituloMercado">Mercado hoje</h2>
+                <a href="mercado.php" class="small fw-semibold">Gráfico do Bitcoin e todas as cotações <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <?php if ($mercado): ?>
+                <?php include __DIR__ . '/View/mercado_destaques.php'; ?>
+            <?php else: ?>
+                <p class="fg-2">Não foi possível carregar as cotações agora.</p>
             <?php endif; ?>
-        </p>
+        </section>
+
+        <!-- Atalhos -->
+        <section aria-labelledby="tituloAtalhos">
+            <h2 class="fs-xl fw-semibold mb-5" id="tituloAtalhos">Atalhos</h2>
+            <div class="row g-5">
+                <?php foreach ($atalhos as [$href, $icone, $rotulo]): ?>
+                    <div class="sm:col-6 lg:col-4">
+                        <a href="<?= $href ?>" class="area-atalho">
+                            <i class="bi <?= $icone ?>" aria-hidden="true"></i>
+                            <span class="fw-semibold"><?= $rotulo ?></span>
+                            <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
     </main>
 
     <?php include __DIR__ . '/View/template.php'; ?>
-
-    <script src="https://s3.tradingview.com/tv.js"></script>
-    <script>
-        new TradingView.MediumWidget({
-            symbols: [
-                ['Bitcoin/USD', 'COINBASE:BTCUSD|1D'],
-                ['Ethereum', 'COINBASE:ETHUSD|1D'],
-                ['Netflix', 'NASDAQ:NFLX|1D'],
-                ['Apple', 'NASDAQ:AAPL|1D'],
-                ['Nvidia', 'NASDAQ:NVDA|1D'],
-                ['Google', 'NASDAQ:GOOGL|1D'],
-                ['Tesla', 'NASDAQ:TSLA|1D']
-            ],
-            chartOnly: false,
-            width: '100%',
-            height: '480',
-            locale: 'br',
-            colorTheme: 'light',
-            gridLineColor: 'rgba(0, 0, 0, 0)',
-            isTransparent: true,
-            autosize: true,
-            showVolume: false,
-            chartType: 'area',
-            lineColor: '#2055a6',
-            topColor: 'rgba(32, 85, 166, 0.3)',
-            bottomColor: 'rgba(32, 85, 166, 0)',
-            lineWidth: 2,
-            container_id: 'tradingview_92ea6'
-        });
-    </script>
 </body>
 
 </html>

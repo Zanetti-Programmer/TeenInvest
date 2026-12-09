@@ -10,6 +10,7 @@ $tiLinks = [
     ['Cursos.php', 'bi-journal-bookmark', 'Cursos'],
     ['informações.php', 'bi-info-circle', 'Informações'],
     ['noticias.php', 'bi-newspaper', 'Notícias'],
+    ['mercado.php', 'bi-currency-bitcoin', 'Mercado'],
     ['simulador/simulador.php', 'bi-graph-up-arrow', 'Simulador'],
 ];
 $tiAtivo = function ($href) use ($tiAtual, $tiDir) {

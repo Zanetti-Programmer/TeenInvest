@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../../bd/usuarios.php';
+require __DIR__ . '/../../bd/simulador.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirecionar('../CriarConta.php');
@@ -44,4 +45,10 @@ mysqli_stmt_execute($stmt);
 unset($_SESSION['cadastro']);
 iniciarSessao(buscarUsuarioPorId($con, mysqli_insert_id($con)));
 avisar('success', 'Conta criada! Bem-vindo(a) ao Teen Invest.');
+// Veio do botão "Salvar esta simulação": guarda e volta para o resultado
+if ($idSimulacao = simSalvarPendente($con)) {
+    avisar('success', 'Conta criada! Sua simulação foi salva no histórico.');
+    redirecionar('../simulador/resultado.php?id=' . $idSimulacao);
+}
+
 redirecionar('../menu.php');

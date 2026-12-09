@@ -21,6 +21,7 @@ if (isset($_GET['id'])) {
     exit;
 }
 
+$salva = $logado && !empty($sim['id']);
 $r = simMontarResultado($sim);
 $p = $r['projecao'];
 $t = $r['taxas'];
@@ -65,6 +66,13 @@ $titulo = 'Resultado do simulador';
                 </p>
             </div>
             <div class="d-flex gap-3 flex-wrap">
+                <?php if ($salva): ?>
+                    <span class="btn btn-subtle theme-success pe-none"><i class="bi bi-bookmark-check"></i> Salva no histórico</span>
+                <?php else: ?>
+                    <form action="../validacoes/salvarSimulacao.php" method="post">
+                        <button type="submit" class="btn btn-solid theme-primary"><i class="bi bi-bookmark-plus"></i> Salvar esta simulação</button>
+                    </form>
+                <?php endif; ?>
                 <a href="perguntas.php" class="btn btn-outline theme-secondary"><i class="bi bi-pencil"></i> Ajustar valores</a>
                 <?php if ($logado): ?>
                     <a href="simulador.php#historico" class="btn btn-outline theme-secondary"><i class="bi bi-clock-history"></i> Histórico</a>
@@ -284,12 +292,30 @@ $titulo = 'Resultado do simulador';
             </div>
         </details>
 
-        <?php if (!$logado): ?>
-            <div class="alert theme-info d-flex flex-wrap align-items-center gap-3 mb-7">
-                <i class="bi bi-bookmark" aria-hidden="true"></i>
-                <span class="flex-grow-1">Crie uma conta grátis para salvar suas simulações e comparar depois.</span>
-                <a href="../CriarConta.php" class="btn btn-sm btn-solid theme-primary">Criar conta</a>
-            </div>
+        <?php if (!$salva): ?>
+            <section class="card shadow-sm mb-7 sim-salvar" aria-labelledby="tituloSalvar">
+                <div class="card-body flex-row flex-wrap align-items-center gap-5">
+                    <span class="sim-salvar-icone"><i class="bi bi-bookmark-plus" aria-hidden="true"></i></span>
+                    <div class="flex-grow-1">
+                        <h2 class="fs-lg fw-semibold mb-1" id="tituloSalvar">Salvar esta simulação</h2>
+                        <p class="fg-2 mb-0">
+                            <?php if ($logado): ?>
+                                Guarde no seu histórico para comparar depois com outras simulações.
+                            <?php else: ?>
+                                Crie uma conta grátis (ou entre) e ela fica no seu histórico para comparar depois. Você não perde nada do que fez.
+                            <?php endif; ?>
+                        </p>
+                    </div>
+                    <form action="../validacoes/salvarSimulacao.php" method="post" class="d-flex flex-wrap gap-3">
+                        <?php if ($logado): ?>
+                            <button type="submit" class="btn btn-solid theme-primary">Salvar no histórico</button>
+                        <?php else: ?>
+                            <button type="submit" name="destino" value="cadastro" class="btn btn-solid theme-primary">Criar conta e salvar</button>
+                            <button type="submit" name="destino" value="login" class="btn btn-outline theme-secondary">Já tenho conta</button>
+                        <?php endif; ?>
+                    </form>
+                </div>
+            </section>
         <?php endif; ?>
 
         <p class="small fg-3 mb-7">

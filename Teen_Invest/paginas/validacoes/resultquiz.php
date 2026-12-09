@@ -21,12 +21,8 @@ $selic = simTaxaSelic();
 $simulacao = $dados + ['pontos' => $pontos, 'perfil' => $perfil, 'selic' => $selic['selic'], 'id' => null];
 
 if (!empty($_SESSION['id'])) {
-    $respostas = json_encode($dados['respostas']);
-    $stmt = mysqli_prepare($con, 'INSERT INTO tb_simulacao (id_usuario, valor_inicial, aporte_mensal, anos, respostas, pontos, perfil, selic) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-    mysqli_stmt_bind_param($stmt, 'iddisisd', $_SESSION['id'], $dados['valor_inicial'], $dados['aporte_mensal'], $dados['anos'], $respostas, $pontos, $perfil, $selic['selic']);
     try {
-        mysqli_stmt_execute($stmt);
-        $simulacao['id'] = mysqli_insert_id($con);
+        $simulacao['id'] = simSalvar($con, (int) $_SESSION['id'], $simulacao);
     } catch (mysqli_sql_exception $erroBanco) {
         // O histórico é um extra: se não der para salvar, o resultado aparece mesmo assim
         error_log('Simulador: não foi possível salvar no histórico: ' . $erroBanco->getMessage());

@@ -38,9 +38,9 @@ if (!isset($R)) {
                         <h4>Site</h4>
                         <ul>
                             <li><i class="bx bx-chevron-right"></i> <a href="<?= $R ?>index.php">Início</a></li>
-                            <li><i class="bx bx-chevron-right"></i> <a href="<?= $R ?>index.php#about">Sobre</a></li>
-                            <li><i class="bx bx-chevron-right"></i> <a href="<?= $R ?>index.php#services">Serviços</a></li>
-                            <li><i class="bx bx-chevron-right"></i> <a href="<?= $R ?>index.php#team">Criadores</a></li>
+                            <li><i class="bx bx-chevron-right"></i> <a href="<?= $R ?>index.php#recursos">O que tem no site</a></li>
+                            <li><i class="bx bx-chevron-right"></i> <a href="<?= $R ?>index.php#como-funciona">Como funciona</a></li>
+                            <li><i class="bx bx-chevron-right"></i> <a href="<?= $R ?>paginas/sobre_nos.php">Sobre nós</a></li>
                             <?php if (empty($_SESSION['id'])): ?>
                                 <li><i class="bx bx-chevron-right"></i> <a href="<?= $R ?>paginas/Login.php">Faça login</a></li>
                                 <li><i class="bx bx-chevron-right"></i> <a href="<?= $R ?>paginas/CriarConta.php">Crie sua conta</a></li>
@@ -58,7 +58,7 @@ if (!isset($R)) {
                 </div>
                 <div class="credits">
                     <!-- Licença do tema: https://bootstrapmade.com/license/ -->
-                    Projetado por <a href="https://bootstrapmade.com/">BootstrapMade</a>. Editado por <a href="<?= $R ?>index.php#team">Teen Invest</a>
+                    Projetado por <a href="https://bootstrapmade.com/">BootstrapMade</a>. Editado por <a href="<?= $R ?>paginas/sobre_nos.php">Teen Invest</a>
                 </div>
             </div>
         </div>

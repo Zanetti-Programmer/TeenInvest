@@ -295,3 +295,37 @@ function pct($v, $casas = 2)
 {
     return number_format($v, $casas, ',', '.') . '%';
 }
+
+/** Grava uma simulação no histórico do usuário e devolve o id. Lança mysqli_sql_exception se falhar. */
+function simSalvar($con, $idUsuario, array $s)
+{
+    $respostas = json_encode($s['respostas']);
+    $stmt = mysqli_prepare($con, 'INSERT INTO tb_simulacao (id_usuario, valor_inicial, aporte_mensal, anos, respostas, pontos, perfil, selic) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    mysqli_stmt_bind_param($stmt, 'iddisisd', $idUsuario, $s['valor_inicial'], $s['aporte_mensal'], $s['anos'], $respostas, $s['pontos'], $s['perfil'], $s['selic']);
+    mysqli_stmt_execute($stmt);
+    return mysqli_insert_id($con);
+}
+
+/**
+ * Depois do login ou do cadastro: se o visitante pediu "Salvar esta simulação",
+ * grava a simulação da sessão no histórico dele. Devolve o id salvo, ou null.
+ */
+function simSalvarPendente($con)
+{
+    $s = $_SESSION['simulacao'] ?? null;
+    if (empty($_SESSION['salvar_simulacao']) || empty($_SESSION['id']) || !isset($s['respostas'])) {
+        return null;
+    }
+    unset($_SESSION['salvar_simulacao']);
+    if (!empty($s['id'])) {
+        return null; // já está salva
+    }
+    try {
+        $id = simSalvar($con, (int) $_SESSION['id'], $s);
+    } catch (mysqli_sql_exception $erro) {
+        error_log('Simulador: não foi possível salvar a simulação pendente: ' . $erro->getMessage());
+        return null;
+    }
+    $_SESSION['simulacao']['id'] = $id;
+    return $id;
+}
