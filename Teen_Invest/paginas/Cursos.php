@@ -312,13 +312,6 @@ $titulo = 'Cursos';
       if (ev.target.name !== 'q') filtros.requestSubmit();
     });
 
-    // Confirmação antes de excluir
-    document.querySelectorAll('form[data-confirmar]').forEach((f) => {
-      f.addEventListener('submit', (ev) => {
-        if (!confirm(f.dataset.confirmar)) ev.preventDefault();
-      });
-    });
-
     // Admin: o mesmo formulário serve para cadastrar e editar
     const form = document.getElementById('cursoForm');
     if (form) {

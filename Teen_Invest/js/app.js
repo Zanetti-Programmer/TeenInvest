@@ -16,6 +16,13 @@
     })
   }
 
+  // Confirmação antes de ações sem volta (excluir): <form data-confirmar="Pergunta?">
+  document.querySelectorAll('form[data-confirmar]').forEach(function (f) {
+    f.addEventListener('submit', function (ev) {
+      if (!window.confirm(f.dataset.confirmar)) ev.preventDefault()
+    })
+  })
+
   // Remove o preloader, se a página tiver um
   window.addEventListener('load', function () {
     var pre = document.getElementById('preloader')

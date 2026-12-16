@@ -254,3 +254,6 @@ CREATE TABLE IF NOT EXISTS tb_curso_usuario (
   CONSTRAINT fk_curso_usuario_usuario FOREIGN KEY (id_usuario) REFERENCES tb_usuario (id_usuario) ON DELETE CASCADE,
   CONSTRAINT fk_curso_usuario_curso FOREIGN KEY (id_curso) REFERENCES tb_cursos (id_curos) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Suporte: o administrador marca cada mensagem como aberta ou resolvida
+ALTER TABLE tb_suporte ADD COLUMN status_suporte ENUM('aberta','resolvida') NOT NULL DEFAULT 'aberta' AFTER mensagem_suporte;
