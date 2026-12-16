@@ -39,7 +39,7 @@ $titulo = 'Mercado';
                 </div>
                 <p class="small fg-3 mb-0">
                     Gráfico por <a href="https://br.tradingview.com/symbols/BTCUSD/?exchange=COINBASE" rel="noopener" target="_blank">TradingView</a>.
-                    Preços em dólar (US$).
+                    Bitcoin, Ethereum e ações em dólar (US$); a aba Dólar mostra quantos reais vale 1 dólar.
                 </p>
             </div>
         </section>
@@ -137,6 +137,7 @@ $titulo = 'Mercado';
         new TradingView.MediumWidget({
             symbols: [
                 ['Bitcoin', 'COINBASE:BTCUSD|1D'],
+                ['Dólar', 'FX_IDC:USDBRL|1D'],
                 ['Ethereum', 'COINBASE:ETHUSD|1D'],
                 ['Apple', 'NASDAQ:AAPL|1D'],
                 ['Nvidia', 'NASDAQ:NVDA|1D'],
